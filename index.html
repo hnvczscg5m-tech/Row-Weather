@@ -1555,7 +1555,7 @@ Install Weatherow app</button>
 // local coach and measured off them (map scale from the scale bar, position from the course line: good to about 50 m).
 const WL_LOWER_SWAN = [ // Freshwater Bay, Blackwall Reach: the lower Swan between Fremantle Harbour and Melville Water
 { pts: [[-31.98697, 115.82372], [-32.0054, 115.83328]] },                       // Pelican Point to Point Heathcote
-{ pts: [[-32.05309, 115.7334], [-32.05546, 115.73453], [-32.05727, 115.73846]] } // the harbour mouth at Fremantle
+{ pts: [[-32.05309, 115.7334], [-32.05546, 115.73453], [-32.05727, 115.73846]], ext: 450 } // the harbour mouth at Fremantle (carried on to the shore at Bathers Beach, so the seal does not rest on the South Mole alone)
 ];
 const WL_CANNING = [ // Canning Bridge, Shelley: the Canning from its mouth to Riverton Bridge
 { pts: [[-31.98514, 115.85284], [-31.99427, 115.84737], [-32.0039, 115.84313]] }, // Como to Point Heathcote
@@ -3232,7 +3232,9 @@ return p;
 }
 
 // ── Sheltered water (trial) ── an estimate of SHELTER from the wind, never of the water as it is.
-// 1. The water's outline is read from the map itself (the blue the map is drawn in), about 3.5 km each way from the course.
+// 1. The water's outline is read from the map itself (the blue the map is drawn in), out to the venue's limit lines and
+//    2 km beyond. Names, reserve edges and ferry lines drawn over the water are taken out, and the water is carried on
+//    under bridges, so the shading can run from one limit line to the other.
 // 2. For every patch of water, the wind's run over open water ("fetch") is measured upwind to the first land.
 // 3. The land the wind comes off is looked up in a height model (the open Terrain Tiles set, about 65 m between points). Ground standing well above the water takes wind off the water in its lee: full effect within about 8 times
 //    its height, fading to nothing by about 30 times, and at most a 60% cut in the wind.
@@ -3261,15 +3263,59 @@ const got = await Promise.all(jobs), cv = document.createElement('canvas'); cv.w
 const cx = cv.getContext('2d', { willReadFrequently: true });
 got.forEach(t => cx.drawImage(t.im, (t.tx - tx0) * 256, (t.ty - ty0) * 256, 256, 256));
 const d = cx.getImageData(0, 0, cols, rows).data; // fails if the tiles came without leave to read them
-let wat = new Uint8Array(n);
-for (let i = 0, p = 0; i < n; i++, p += 4) wat[i] = Math.abs(d[p] - 170) < 16 && Math.abs(d[p + 1] - 211) < 16 && Math.abs(d[p + 2] - 223) < 18 ? 1 : 0; // the map's water blue
-// Close small gaps (names written on the water, bridges, ferry lines): grow the water two cells, then shrink it back
+// What each cell of the map is, told by its colour: water; solid land (light, and neither bluish nor a strong road colour:
+// streets, blocks, bare ground, sand; or light green: parks, grass, bush, playing fields); or "may be drawn over the water"
+// (names, the edges of reserves, ferry and boundary lines, rail: bluish, teal or dark, never a warm road colour).
+const W = new Uint8Array(n), U = new Uint8Array(n), S = new Uint8Array(n);
+for (let i = 0, p = 0; i < n; i++, p += 4) { const R = d[p], G = d[p + 1], B = d[p + 2];
+if (Math.abs(R - 170) < 16 && Math.abs(G - 211) < 16 && Math.abs(B - 223) < 18) W[i] = 1; // the map's water blue
+else if ((Math.min(R, G, B) >= 185 && B - R <= 8 && R - B < 52) || (G - R >= 12 && G - B >= 12 && G >= 180 && R >= 165)) S[i] = 1;
+else if (R - B < 25) U[i] = 1; }
+// Water takes back what is drawn over it, up to three cells in from the water each side…
+let wat = W;
+for (let turn = 0; turn < 3; turn++) { const src = wat; wat = Uint8Array.from(src);
+for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < cols; x++, i++) { if (src[i] || !U[i]) continue;
+const up = y > 0, dn = y < rows - 1, lf = x > 0, rt = x < cols - 1;
+if ((lf && src[i - 1]) || (rt && src[i + 1]) || (up && (src[i - cols] || (lf && src[i - cols - 1]) || (rt && src[i - cols + 1]))) || (dn && (src[i + cols] || (lf && src[i + cols - 1]) || (rt && src[i + cols + 1])))) wat[i] = 1; } }
+// …and one-cell gaps close (grow the water a cell, then shrink it back)
 const pass = (src, grow) => { const out = new Uint8Array(n);
 for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { let hit = false;
 for (let j = -1; j <= 1 && !hit; j++) for (let i = -1; i <= 1; i++) { const yy = y + j, xx = x + i, v = yy < 0 || yy >= rows || xx < 0 || xx >= cols ? (grow ? 0 : 1) : src[yy * cols + xx]; if (grow ? v : !v) { hit = true; break; } }
 out[y * cols + x] = grow ? (hit ? 1 : 0) : (hit ? 0 : 1); }
 return out; };
-wat = pass(pass(pass(pass(wat, true), true), false), false);
+wat = pass(pass(wat, true), false);
+// The separate pieces a set of cells falls into (cells joined edge to edge), and how big each piece is
+const st = new Int32Array(n);
+const pieces = m => { const lab = new Int32Array(n), size = [0]; let c = 0;
+for (let s = 0; s < n; s++) { if (!m[s] || lab[s]) continue; c++; let top = 0, cnt = 0; st[top++] = s; lab[s] = c;
+while (top) { const i = st[--top], x = i % cols; cnt++;
+if (i >= cols && m[i - cols] && !lab[i - cols]) { lab[i - cols] = c; st[top++] = i - cols; }
+if (i < n - cols && m[i + cols] && !lab[i + cols]) { lab[i + cols] = c; st[top++] = i + cols; }
+if (x > 0 && m[i - 1] && !lab[i - 1]) { lab[i - 1] = c; st[top++] = i - 1; }
+if (x < cols - 1 && m[i + 1] && !lab[i + 1]) { lab[i + 1] = c; st[top++] = i + 1; } }
+size.push(cnt); }
+return { lab, size }; };
+// Bridges: a short run of cells with a sizeable piece of water at each end is water too, when it is not solid land. Between
+// two different pieces (a bridge, or a name written right across a narrow river) up to 16 cells (about 260 m) and at most
+// 40% solid land; within one piece (something left lying on the water) up to 12 cells and 15%. Looked for along rows,
+// columns and both diagonals. Banks, spits, islands and jetties are solid land and stay.
+const P = pieces(wat), big = new Uint8Array(n), fill = new Uint8Array(n);
+for (let i = 0; i < n; i++) big[i] = wat[i] && P.size[P.lab[i]] >= 150 ? 1 : 0;
+const scan = (i0, step, len, kf) => { let prev = -1, sol = 0;
+for (let q = 0, i = i0; q < len; q++, i += step) {
+if (!big[i]) { if (S[i] && !wat[i]) sol++; continue; }
+const L = q - prev - 1;
+if (prev >= 0 && L > 0 && L <= 16 * kf) { const same = P.lab[i0 + prev * step] === P.lab[i], f = sol / L;
+if (same ? L <= 12 * kf && f <= 0.15 : f <= 0.4) for (let j = prev + 1, c = i0 + j * step; j < q; j++, c += step) fill[c] = 1; }
+prev = q; sol = 0; } };
+for (let y = 0; y < rows; y++) scan(y * cols, 1, cols, 1);
+for (let x = 0; x < cols; x++) scan(x, cols, rows, 1);
+for (let k = -(rows - 1); k < cols; k++) { const y0 = Math.max(0, -k), x0 = Math.max(0, k); scan(y0 * cols + x0, cols + 1, Math.min(rows - y0, cols - x0), 0.7072); }
+for (let k = 0; k < rows + cols - 1; k++) { const y0 = Math.min(k, rows - 1), x0 = k - y0; scan(y0 * cols + x0, 1 - cols, Math.min(y0 + 1, cols - x0), 0.7072); }
+for (let i = 0; i < n; i++) if (fill[i]) wat[i] = 1;
+// Specks left standing in the water (under 30 cells, about three quarters of a hectare) go too
+{ const inv = new Uint8Array(n); for (let i = 0; i < n; i++) inv[i] = wat[i] ? 0 : 1;
+const L0 = pieces(inv); for (let i = 0; i < n; i++) if (inv[i] && L0.size[L0.lab[i]] <= 30) wat[i] = 1; }
 // The limit lines, drawn into the grid as fences
 const bar = new Uint8Array(n);
 lim.forEach(l => {
@@ -3281,13 +3327,21 @@ for (let s = 1; s < P.length; s++) { const steps = Math.ceil(Math.hypot(P[s][0] 
 for (let q = 0; q <= steps; q++) { const x = Math.round(P[s - 1][0] + (P[s][0] - P[s - 1][0]) * q / steps), y = Math.round(P[s - 1][1] + (P[s][1] - P[s - 1][1]) * q / steps);
 for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const xx = x + i, yy = y + j; if (xx >= 0 && xx < cols && yy >= 0 && yy < rows) bar[yy * cols + xx] = 1; } } }
 });
-// The water to shade: all that joins the course without crossing a fence
-const mid = cmProject(la, lo, zm), sx = Math.round(mid.x - X0), sy = Math.round(mid.y - Y0); let seed = -1, best = 1e9;
-for (let j = -70; j <= 70; j++) for (let i = -70; i <= 70; i++) { const x = sx + i, y = sy + j, dd = i * i + j * j; if (dd < best && x >= 0 && x < cols && y >= 0 && y < rows && wat[y * cols + x] && !bar[y * cols + x]) { best = dd; seed = y * cols + x; } }
-let show = new Uint8Array(n);
-if (seed < 0) { for (let i = 0; i < n; i++) show[i] = wat[i] && !bar[i] ? 1 : 0; }
-else { const stack = [seed]; show[seed] = 1;
-while (stack.length) { const i = stack.pop(), x = i % cols; for (const j of [i - cols, i + cols, x > 0 ? i - 1 : -1, x < cols - 1 ? i + 1 : -1]) if (j >= 0 && j < n && !show[j] && wat[j] && !bar[j]) { show[j] = 1; stack.push(j); } } }
+// The water to shade: every piece of water the course line itself runs over, as far as the fences. (Taking it from the
+// whole line, not one point, matters: the middle of a course can sit on a name or the tip of a point on the map.)
+const ok = new Uint8Array(n); for (let i = 0; i < n; i++) ok[i] = wat[i] && !bar[i] ? 1 : 0;
+const Q = pieces(ok), hit = new Set(), cp = course.map(q => { const p = cmProject(q[0], q[1], zm); return [p.x - X0, p.y - Y0]; });
+for (let s = 1; s < cp.length; s++) { const steps = Math.max(1, Math.floor(Math.hypot(cp[s][0] - cp[s - 1][0], cp[s][1] - cp[s - 1][1])));
+for (let q = 0; q <= steps; q++) { const x = Math.round(cp[s - 1][0] + (cp[s][0] - cp[s - 1][0]) * q / steps), y = Math.round(cp[s - 1][1] + (cp[s][1] - cp[s - 1][1]) * q / steps);
+if (x >= 0 && x < cols && y >= 0 && y < rows && Q.lab[y * cols + x]) hit.add(Q.lab[y * cols + x]); } }
+let keep = [...hit].filter(c => Q.size[c] >= 40);
+if (!keep.length && hit.size) keep = [[...hit].reduce((a, b) => Q.size[b] > Q.size[a] ? b : a)];
+if (!keep.length) { // the line touches no water on this map: take the water nearest its middle
+const mid = cmProject(la, lo, zm), sx = Math.round(mid.x - X0), sy = Math.round(mid.y - Y0); let best = 1e9;
+for (let j = -70; j <= 70; j++) for (let i = -70; i <= 70; i++) { const x = sx + i, y = sy + j, dd = i * i + j * j; if (dd < best && x >= 0 && x < cols && y >= 0 && y < rows && ok[y * cols + x]) { best = dd; keep = [Q.lab[y * cols + x]]; } } }
+if (!keep.length) throw new Error('no water found at the course'); // never fall back to shading every piece of water on the map
+const show = new Uint8Array(n), K = new Set(keep);
+for (let i = 0; i < n; i++) if (ok[i] && K.has(Q.lab[i])) show[i] = 1;
 return { zm, cell: 1, X0, Y0, cols, rows, wat, show, mpp, fenced: lim.length > 0 };
 })();
 cmMasks[k].catch(() => { delete cmMasks[k]; });
