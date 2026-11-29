@@ -1567,7 +1567,7 @@ us: '<rect width="96" height="96" fill="#B22234"/><rect y="7.38" width="96" heig
 const flagIcon = c => 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><clipPath id="r"><rect width="96" height="96" rx="18"/></clipPath><g clip-path="url(#r)">${FLAGS[c]}</g><rect x="1" y="1" width="94" height="94" rx="17" fill="none" stroke="#0b1726" stroke-opacity=".3" stroke-width="2"/></svg>`);
 const LOCATIONS = [
 {
-name: "Freshwater Bay, Mosman Park", short: "Freshwater Bay", icon: "icons/freshwater_bay.png", state: "WA", group: 'wa', area: 'Swan River', water: true, // in the open-water trial (Course Map)
+name: "Freshwater Bay, Mosman Park", short: "Freshwater Bay", icon: "icons/freshwater_bay.png", state: "WA", group: 'wa', area: 'Swan River', water: true, // in the sheltered-water trial (Course Map)
 course: {
   bearing: 192, status: 'verified',
   raceLabel: 'Outbound', reverseLabel: 'Return',
@@ -1743,7 +1743,7 @@ obsStation: { name: "Perth Metro", dist: "~5 km", json: "https://www.bom.gov.au/
 windStation: { name: "Melville Water (Inner Dolphin Pylon)", dist: "~7 km", json: "https://www.bom.gov.au/fwo/IDW60901/IDW60901.95620.json" }
 },
 {
-name: "Canning Bridge, Canning River", short: "Canning Bridge", icon: "icons/freshwater_bay.png", state: "WA", group: 'wa', area: 'Canning River', water: true, // in the open-water trial (Course Map)
+name: "Canning Bridge, Canning River", short: "Canning Bridge", icon: "icons/freshwater_bay.png", state: "WA", group: 'wa', area: 'Canning River', water: true, // in the sheltered-water trial (Course Map)
 course: {
   bearing: 351, status: 'verified', ends: true,
   raceLabel: 'Down River', reverseLabel: 'Up River',
@@ -1761,7 +1761,7 @@ obsStation: { name: "Perth Metro", dist: "~11 km", json: "https://www.bom.gov.au
 windStation: { name: "Melville Water (Inner Dolphin Pylon)", dist: "~7 km", json: "https://www.bom.gov.au/fwo/IDW60901/IDW60901.95620.json" }
 },
 {
-name: "Shelley, Canning River", short: "Shelley", icon: "icons/freshwater_bay.png", state: "WA", group: 'wa', area: 'Canning River', water: true, // in the open-water trial (Course Map)
+name: "Shelley, Canning River", short: "Shelley", icon: "icons/freshwater_bay.png", state: "WA", group: 'wa', area: 'Canning River', water: true, // in the sheltered-water trial (Course Map)
 course: {
   bearing: 55, status: 'verified', ends: true,
   raceLabel: 'Up River', reverseLabel: 'Down River',
@@ -2648,7 +2648,7 @@ let cmUp = store.get('cmUp', '') === '1';          // course-up: the map is turn
 let cmLabels = store.get('cmLabels', '1') !== '0'; // Start / Finish tags, wind and scale shown
 let cmWind = store.get('cmWind', '') === '1';      // head races: the line coloured by head, cross and tail wind
 let cmLee = store.get('cmLee', '') === '1';        // a band either side of the course: the bank the wind comes off, and the one it blows onto
-let cmWater = store.get('cmWater', '') === '1';    // trial (venues marked water: true): chop estimated from the wind's run over open water
+let cmWater = store.get('cmWater', '') === '1';    // trial (venues marked water: true): shelter estimated from open water and the banks' height
 const CM_ROUGH = ['#c9e24a', '#5ec962', '#21918c', '#3b528b', '#440154']; // more sheltered → more exposed (one scale for both layers)
 const cmGeo = { on: false, pos: null, id: null, msg: '' };  // "My position": only while switched on, and it never leaves the phone
 const cmEdit = { on: false, pts: [] };                      // "Plot a course" in the full-screen map
@@ -2672,7 +2672,7 @@ const cmExtras = sfx => `<div class="cm-time" id="cm-time${sfx}" hidden><span>Wi
 <div class="cm-tools" id="cm-tools${sfx}">
 <button type="button" class="cm-tool" id="cm-t-lee${sfx}" aria-pressed="false" onclick="cmToggleLee()">Sheltered side</button>
 <button type="button" class="cm-tool" id="cm-t-wind${sfx}" aria-pressed="false" onclick="cmToggleWind()" hidden>Colour by wind</button>
-<button type="button" class="cm-tool" id="cm-t-water${sfx}" aria-pressed="false" onclick="cmToggleWater()" hidden>Open water · trial</button>
+<button type="button" class="cm-tool" id="cm-t-water${sfx}" aria-pressed="false" onclick="cmToggleWater()" hidden>Sheltered water · trial</button>
 <button type="button" class="cm-tool" id="cm-t-geo${sfx}" aria-pressed="false" onclick="cmToggleGeo()">My position</button>
 <button type="button" class="cm-tool" id="cm-t-pic${sfx}" onclick="cmSharePicture('${sfx}')">Share picture</button>
 ${sfx === '-f' ? '<button type="button" class="cm-tool" id="cm-t-edit-f" aria-pressed="false" onclick="cmToggleEdit()">Plot a course</button>' : ''}
@@ -3046,7 +3046,7 @@ svg.innerHTML = hudEl ? g : g + hud; // the briefing copy has one layer for ever
 if (hudEl) { hudEl.setAttribute('viewBox', `0 0 ${W} ${H}`); hudEl.innerHTML = hud; }
 
 const lenTxt = len >= 1000 ? (len / 1000).toLocaleString('en-AU') + ' km' : len + ' m';
-// Open water (trial): chop estimated from how far the wind has run over water, shaded on the river itself
+// Sheltered water (trial): the river shaded from more sheltered to more exposed, from open water and the banks' height
 const waterOn = sfx !== '-b' && cmWater && !!loc.water && windy ? cmWaterLayer(sfx, loc, { ox, oy, z, W, H, theta, wind: wNow }) : (cmWaterHide(sfx), null);
 // What the colours mean
 const lg = $c('cm-legend');
@@ -3056,7 +3056,7 @@ if (course.hr) parts.push((windOn ? sw(CM_WIND.head, 'Headwind') + sw(CM_WIND.cr
 : course.legs ? sw(line, 'Outbound') + sw(CM_RETURN, 'Return') : sw(line, 'Racing line')) +
 (course.turns ? '<span class="cm-lg"><b></b>Turn zone</span>' : '') + '<span class="cm-lg"><b class="km"></b>Each km</span>' + (cmWind && !windOn ? '<span class="cm-lg">No wind reading yet</span>' : ''));
 if (cmLee) parts.push(leeOn ? sw(CM_ROUGH[0], 'More sheltered side') + `<span class="cm-lg"><i style="background:linear-gradient(90deg,${CM_ROUGH.slice(1).join(',')})"></i>More exposed side: darker = more crosswind</span>` : '<span class="cm-lg">Sheltered side: no steady wind to show</span>');
-if (waterOn) parts.push('<span class="cm-lg">Estimated chop</span>' + ['under 3 cm', '3–7', '7–12', '12–20', 'over 20 cm'].map((t, i) => sw(CM_ROUGH[i], t)).join(''));
+if (waterOn) parts.push(`<span class="cm-lg">More sheltered ${CM_ROUGH.map(c => `<i style="background:${c};width:15px;height:9px;border-radius:2px"></i>`).join('')} More exposed</span>`);
 lg.hidden = !parts.length; lg.innerHTML = parts.join('<span class="cm-lg-br"></span>');
 }
 // The layer and tool buttons, the hour slider and the status line
@@ -3067,8 +3067,8 @@ if (tm) { const hh = rwState.loc === loc ? rwState.hourly : null; tm.hidden = !h
 if (hh) { const k = rwSel !== null ? Math.max(0, rwSel - rwState.hIdx) : 0, inp = $c('cm-hr'); inp.max = Math.max(1, Math.min(11, hh.time.length - 1 - rwState.hIdx)); if (+inp.value !== k) inp.value = k;
 $c('cm-hrtxt').textContent = k ? `${fmtLocalIso(hh.time[rwSel])}${hh.time[rwSel].slice(0, 10) !== hh.time[rwState.hIdx].slice(0, 10) ? ' tomorrow' : ''} · forecast` : 'Now'; } }
 const stEl = $c('cm-status');
-if (stEl) { const notes = [geoTxt, cmWater && loc.water ? (waterOn ? waterOn.msg : windy ? '' : 'Open water: no steady wind to work from.') : '',
-cmLee && leeOn ? 'Sheltered side reads the wind’s angle to the course only. It is a guide to shelter, not to where you may row: keep to the traffic pattern.' : ''].filter(Boolean);
+if (stEl) { const notes = [geoTxt, cmWater && loc.water ? (waterOn ? waterOn.msg : windy ? '' : 'Sheltered water: no steady wind to work from.') : '',
+cmLee && leeOn ? 'Sheltered side reads the wind’s angle to the course only. It is a guide to shelter, not to where to row: keep to the club traffic pattern.' : ''].filter(Boolean);
 stEl.hidden = !notes.length; stEl.textContent = notes.join(' '); }
 // The bubble for a spot that was tapped
 const tipEl = $c('cm-tip');
@@ -3078,7 +3078,9 @@ if (!tp) tipEl.hidden = true;
 else {
 const fm = v => v >= 1000 ? (v / 1000).toFixed(2).replace(/0$/, '') + ' km' : Math.round(v) + ' m', lines = []; let at;
 if (tp.at) { at = px(tp.at[0], tp.at[1]); const wv = waterOn && waterOn.at ? waterOn.at(at[0], at[1]) : null;
-lines.push('<b>Open water · trial</b>', wv ? `Wind has run about ${fm(wv.fetch)} over water here${wv.open ? ' or more' : ''}` : 'Not on the mapped water', wv ? `Estimated chop about ${wv.cm < 1 ? 'under 1' : Math.round(wv.cm)} cm` : ''); }
+lines.push('<b>Sheltered water · trial</b>', wv ? `${['Most sheltered', 'More sheltered', 'In between', 'More exposed', 'Most exposed'][wv.grade]}: grade ${wv.grade + 1} of 5` : 'Not on the mapped water',
+wv ? `Wind has run about ${fm(wv.fetch)}${wv.open ? ' or more' : ''} over open water` : '',
+wv ? (wv.bankH ? `High ground upwind: about ${Math.round(wv.bankH)} m, ${fm(wv.bankD)} away${wv.shel > 0.02 ? '' : ', too far to give shelter here'}` : waterOn.elev ? 'No high ground counted upwind' : 'Bank heights not available') : ''); }
 else {
 at = atM(tp.m); const si = sts.length > 1 ? sts.findIndex(x => tp.seg >= x.from && tp.seg < x.to) : -1, st = si >= 0 ? sts[si] : null;
 const r = !wNow || !RowingWind.isNum(wNow.speed) ? null : st && hrS ? RowingWind.analyseSegs(wNow.dir, wNow.speed, hrSecSegs(course, st, backNow)) : RowingWind.analyse(wNow.dir, wNow.speed, st ? RowingWind.norm(st.bearing + (backNow ? 180 : 0)) : segB(Math.min(tp.seg, LP.length - 2)));
@@ -3112,7 +3114,7 @@ if (i >= 0 && loc === LOCATIONS[currentLoc] && !(ch.mode === 'preset' && ch.labe
 else renderCourseMap(sfx);
 return;
 }
-if (cmWater && st.loc && st.loc.water) { st.tip = { at: geo.unpx(x, y) }; renderCourseMap(sfx); return; } // open-water trial: what it makes of that spot
+if (cmWater && st.loc && st.loc.water) { st.tip = { at: geo.unpx(x, y) }; renderCourseMap(sfx); return; } // sheltered-water trial: what that spot is graded on
 if (st.tip) { st.tip = null; renderCourseMap(sfx); }
 }
 function cmTipClose(sfx) { cmSt(sfx).tip = null; renderCourseMap(sfx); }
@@ -3172,11 +3174,16 @@ if (cmImgCache.size > 220) cmImgCache.delete(cmImgCache.keys().next().value);
 return p;
 }
 
-// ── Open water (trial) ── The water's outline is read from the map itself (the blue the map is drawn in), about 3.5 km
-// each way from the course. For every patch of water the wind's run over open water ("fetch") is measured upwind to
-// the first land, and a chop height is estimated from that and the wind speed with the standard fetch-limited wave
-// rule (height ≈ 0.00051 × wind in m/s × √fetch in m). It knows nothing of shelter from banks, trees or buildings,
-// of current, wash or depth — a guide to compare with what you see, never a measurement.
+// ── Sheltered water (trial) ── an estimate of SHELTER from the wind, never of the water as it is.
+// 1. The water's outline is read from the map itself (the blue the map is drawn in), about 3.5 km each way from the course.
+// 2. For every patch of water, the wind's run over open water ("fetch") is measured upwind to the first land.
+// 3. The land the wind comes off is looked up in a height model (Copernicus DEM GLO-90 through Open-Meteo: a 90 m surface
+//    model). Ground standing well above the water takes wind off the water in its lee: full effect within about 8 times
+//    its height, fading to nothing by about 30 times, and at most a 60% cut in the wind.
+// 4. Sheltered wind × √fetch (the usual fetch-limited growth rule) is then sorted into five grades, more sheltered →
+//    more exposed. The grades are relative: no wave height or wind speed is claimed for any spot.
+// It cannot see current against wind, boat wash, shallows, moorings, or single trees and buildings, and it says nothing
+// about where a crew may row: the club traffic pattern decides that.
 const cmMasks = {};
 let cmW = { wkey: '' };
 function cmWaterMask(loc) {
@@ -3204,21 +3211,72 @@ return { zm, cell, X0: tx0 * 256, Y0: ty0 * 256, cols, rows, wat, mpp };
 cmMasks[k].catch(() => { delete cmMasks[k]; });
 return cmMasks[k];
 }
-function cmWaterField(mask, dir, kmh) {
+// Bank heights: asked for once per venue (land within about 500 m of the water, on a grid about 130 m apart) and kept on the phone
+function cmElev(loc, mask) {
+if (!mask.elev) mask.elev = (async () => {
+const sp = 8, gw = Math.ceil(mask.cols / sp), gh = Math.ceil(mask.rows / sp), g = new Float32Array(gw * gh).fill(NaN);
+const key = 'elev.' + venueSlug(loc) + (loc.courseKey ? '.' + loc.courseKey : ''), sig = [mask.X0, mask.Y0, mask.cols, mask.rows, sp].join(',');
+const isW = (x, y) => x >= 0 && x < mask.cols && y >= 0 && y < mask.rows && !!mask.wat[y * mask.cols + x];
+let land = [], water = [];
+for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+const x = gx * sp, y = gy * sp;
+if (isW(x, y)) { if ((gx * 7 + gy * 13) % 29 === 0) water.push(gy * gw + gx); continue; } // a few points on the water, for its level
+let nearWater = false;
+for (let j = -30; j <= 30 && !nearWater; j += 6) for (let i = -30; i <= 30; i += 6) if (isW(x + i, y + j)) { nearWater = true; break; }
+if (nearWater) land.push(gy * gw + gx);
+}
+while (land.length > 1700) land = land.filter((_, i) => i % 2 === 0); // keep the number of requests modest
+water = water.slice(0, 12);
+const idx = land.concat(water);
+let vals = null;
+try { const sv = JSON.parse(store.get(key, 'null')); if (sv && sv.sig === sig && Array.isArray(sv.e) && sv.e.length === idx.length) vals = sv.e; } catch {}
+if (!vals) {
+vals = new Array(idx.length);
+const one = async from => { const part = idx.slice(from, from + 100), ll = part.map(i => cmUnproject(mask.X0 + (i % gw) * sp * mask.cell, mask.Y0 + Math.floor(i / gw) * sp * mask.cell, mask.zm));
+const r = await fetchWithTimeout(`https://api.open-meteo.com/v1/elevation?latitude=${ll.map(q => q[0].toFixed(4)).join(',')}&longitude=${ll.map(q => q[1].toFixed(4)).join(',')}`, 15000);
+if (!r.ok) throw new Error('heights ' + r.status);
+const e = (await r.json()).elevation; if (!Array.isArray(e) || e.length !== part.length) throw new Error('heights');
+e.forEach((v, k) => { vals[from + k] = typeof v === 'number' ? Math.round(v * 10) / 10 : null; }); };
+const starts = []; for (let f = 0; f < idx.length; f += 100) starts.push(f);
+for (let b = 0; b < starts.length; b += 4) await Promise.all(starts.slice(b, b + 4).map(one)); // four requests at a time
+store.set(key, JSON.stringify({ sig, e: vals }));
+}
+idx.forEach((i, k) => { if (k < land.length && typeof vals[k] === 'number') g[i] = vals[k]; });
+const wl = vals.slice(land.length).filter(v => typeof v === 'number').sort((a, b) => a - b), level = wl.length ? wl[Math.floor(wl.length / 2)] : 0; // the water's own level
+return { sp, gw, gh, g, level, points: land.length };
+})();
+mask.elev.catch(() => { delete mask.elev; });
+return mask.elev;
+}
+function cmWaterField(mask, dir, kmh, elev) {
 const { cols, rows, wat, cell } = mask, n = cols * rows, a = dir * Math.PI / 180, ux = Math.sin(a), uy = -Math.cos(a); // one step towards where the wind comes from
 const mCell = cell * mask.mpp, maxK = Math.min(600, Math.ceil(4000 / mCell)), U = kmh / 3.6, fetchM = new Float32Array(n);
+const grade = new Uint8Array(n), shel = new Float32Array(n), bankH = new Float32Array(n), bankD = new Float32Array(n);
 const cv = document.createElement('canvas'); cv.width = cols; cv.height = rows;
 const cx = cv.getContext('2d'), img = cx.createImageData(cols, rows), q = img.data, rgb = CM_ROUGH.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
 for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < cols; x++, i++) {
 if (!wat[i]) continue;
 let k = 1, open = false;
 for (; k <= maxK; k++) { const xx = Math.round(x + ux * k), yy = Math.round(y + uy * k); if (xx < 0 || xx >= cols || yy < 0 || yy >= rows) { open = true; break; } if (!wat[yy * cols + xx]) break; }
-const F = k * mCell, cm = 0.0511 * U * Math.sqrt(F), c = rgb[cm < 3 ? 0 : cm < 7 ? 1 : cm < 12 ? 2 : cm < 20 ? 3 : 4];
+const F = k * mCell;
 fetchM[i] = open || k > maxK ? -F : F; // negative: open water as far as was looked
+// The bank the wind comes off: the ground over the next 500 m inland, as an angle seen from this patch of water
+let bh = 0, bd = 0;
+if (elev && fetchM[i] > 0) for (let j = 0; j <= 30; j += 2) {
+const xx = Math.round(x + ux * (k + j)), yy = Math.round(y + uy * (k + j));
+if (xx < 0 || xx >= cols || yy < 0 || yy >= rows) break;
+const e = elev.g[Math.min(elev.gh - 1, Math.round(yy / elev.sp)) * elev.gw + Math.min(elev.gw - 1, Math.round(xx / elev.sp))];
+if (e !== e) continue; // no height asked for there
+const h = e - elev.level, dd = (k + j) * mCell;
+if (h > 2 && h * (bd || 1e9) > bh * dd) { bh = h; bd = dd; }
+}
+const sh = bd ? Math.max(0, Math.min(1, (bh / bd - 1 / 30) / (1 / 8 - 1 / 30))) : 0; // full shelter within 8 heights, none beyond 30
+const idxE = 0.0511 * U * (1 - 0.6 * sh) * Math.sqrt(F), gr = idxE < 3 ? 0 : idxE < 7 ? 1 : idxE < 12 ? 2 : idxE < 20 ? 3 : 4, c = rgb[gr]; // exposure index → five grades
+grade[i] = gr; shel[i] = sh; bankH[i] = bh; bankD[i] = bd;
 q[i * 4] = c[0]; q[i * 4 + 1] = c[1]; q[i * 4 + 2] = c[2]; q[i * 4 + 3] = 170;
 }
 cx.putImageData(img, 0, 0);
-return { canvas: cv, fetchM, U };
+return { canvas: cv, fetchM, U, grade, shel, bankH, bankD };
 }
 function cmWaterHide(sfx) { const cv = document.getElementById('cm-water' + sfx); if (cv) cv.hidden = true; }
 // Called while the map is drawn: starts the sums when they are needed, places the shading when they are ready
@@ -3228,7 +3286,8 @@ if (!cv) return null;
 const kmh = Math.round(o.wind.speed / wk(1)), dir = Math.round(o.wind.dir / 5) * 5 % 360, wkey = `${venueSlug(loc)}|${loc.courseKey || ''}|${dir}|${kmh}`;
 if (cmW.wkey !== wkey) {
 const me = cmW = { wkey, state: 'working' };
-cmWaterMask(loc).then(mask => { if (cmW !== me) return; me.mask = mask; me.field = cmWaterField(mask, dir, kmh); me.state = 'ready'; cmRedraw(); },
+cmWaterMask(loc).then(mask => cmElev(loc, mask).catch(() => null).then(elev => { // without the heights it still works, on open water alone
+if (cmW !== me) return; me.mask = mask; me.elev = elev; me.field = cmWaterField(mask, dir, kmh, elev); me.state = 'ready'; cmRedraw(); }),
 () => { if (cmW !== me) return; me.state = 'failed'; cmRedraw(); });
 }
 const w = cmW, ta = -o.theta * Math.PI / 180, f = w.mask ? Math.pow(2, o.z - w.mask.zm) : 1;
@@ -3241,13 +3300,14 @@ cv.style.transformOrigin = `${(o.W / 2 - left).toFixed(1)}px ${(o.H / 2 - top).t
 cv.hidden = false;
 }
 return {
-msg: w.state === 'working' ? 'Open water: working it out…' : w.state === 'failed' ? 'Open water: the map could not be read on this device or connection, so this layer is not available right now.'
-: 'Open water (trial): chop estimated from the wind and how far it has run over the water on the map. It cannot see shelter from banks, trees or buildings, current, wash or shallows. A guide to compare with what you see, not a measurement and not a guide to where you may row. Tap the water for the figure at a spot.',
+elev: !!w.elev,
+msg: w.state === 'working' ? 'Sheltered water: working it out…' : w.state === 'failed' ? 'Sheltered water: the map could not be read on this device or connection, so this layer is not available right now.'
+: `Sheltered water (trial): an estimate of shelter from the wind, not of the water as it is. It is worked out from the map: how far the wind has run over open water${w.elev ? ', and high ground on the bank it comes off' : ''}. It cannot see current against wind, boat wash, shallows or moorings, nor single trees and buildings. It does not show where to row: keep to the club traffic pattern. Tap the water to see what a spot is graded on.${w.elev ? ' Bank heights: Copernicus DEM (GLO-90) via Open-Meteo.' : ' Bank heights could not be loaded just now, so only open water is counted.'}`,
 at: w.state !== 'ready' ? null : (x, y) => { // a point on the screen → what was worked out there
 const m = w.mask, sx = x - o.W / 2, sy = y - o.H / 2, wx = (o.ox + o.W / 2 + sx * Math.cos(ta) + sy * Math.sin(ta)) / f, wy = (o.oy + o.H / 2 - sx * Math.sin(ta) + sy * Math.cos(ta)) / f;
 const col = Math.floor((wx - m.X0) / m.cell), row = Math.floor((wy - m.Y0) / m.cell);
 if (col < 0 || col >= m.cols || row < 0 || row >= m.rows || !m.wat[row * m.cols + col]) return null;
-const F = w.field.fetchM[row * m.cols + col]; return { fetch: Math.abs(F), open: F < 0, cm: 0.0511 * w.field.U * Math.sqrt(Math.abs(F)) };
+const i = row * m.cols + col, F = w.field.fetchM[i]; return { fetch: Math.abs(F), open: F < 0, grade: w.field.grade[i], shel: w.field.shel[i], bankH: w.field.bankH[i], bankD: w.field.bankD[i] };
 }
 };
 }
