@@ -392,12 +392,14 @@ cursor:pointer;font:inherit}
 .venue-row img{width:28px;height:28px;border-radius:6px;object-fit:contain}
 .venue-row-text{min-width:0}
 .venue-row-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-family:'Barlow Condensed',sans-serif;font-size:calc(17px * var(--fs,1));font-weight:600;line-height:1.1}
+.venue-row-meta.head{-webkit-line-clamp:3}
 .venue-row-meta{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:calc(11px * var(--fs,1));color:var(--muted);line-height:1.25}
 .venue-row-right{display:flex;align-items:center;gap:8px}
 .venue-row-wind{font-size:calc(12px * var(--fs,1));color:var(--muted);white-space:nowrap}
 .venue-row .chip{font-size:calc(12px * var(--fs,1));padding:1px 7px}
-.venue-tabs{display:flex;flex-wrap:wrap;gap:2px;padding:4px;margin:0 0 10px;background:var(--panel);border:1px solid var(--border);border-radius:12px;position:sticky;top:0;z-index:2}
-.venue-tab{flex:1 1 auto;min-height:40px;padding:0 4px;border:0;border-radius:9px;background:none;color:var(--muted);cursor:pointer;white-space:nowrap;
+.venue-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;gap:2px;padding:4px;margin:0 0 10px;background:var(--panel);border:1px solid var(--border);border-radius:12px;position:sticky;top:0;z-index:2}
+.venue-tabs::-webkit-scrollbar{display:none}
+.venue-tab{flex:1 0 auto;min-height:40px;padding:0 9px;border:0;border-radius:9px;background:none;color:var(--muted);cursor:pointer;white-space:nowrap;
 font-family:'Barlow Condensed',sans-serif;font-size:calc(15px * var(--fs,1));font-weight:600;letter-spacing:.2px}
 .venue-tab.active{background:var(--accent2);color:#fff}
 .venue-search{margin:0 0 8px}
@@ -543,6 +545,23 @@ font-family:'Barlow Condensed',sans-serif;font-size:calc(14px * var(--fs,1));fon
 .rw-k-tail{color:var(--green)}
 .rw-k-cross{color:var(--accent)}
 .rw-k-calm{color:var(--muted)}
+.rw-k-mixed{color:var(--yellow)}.rw-kb-mixed{background:var(--yellow)!important}
+.rw-expo{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--border);gap:2px}
+.rw-expo i{display:block;min-width:3px}
+.rw-expo-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 4px;font-size:calc(12px * var(--fs,1));font-weight:600}
+dl.hr-about{margin:0 0 8px;font-size:calc(13px * var(--fs,1));line-height:1.5}
+dl.hr-about > div{display:grid;grid-template-columns:minmax(96px,30%) minmax(0,1fr);gap:2px 10px;padding:5px 0;border-bottom:1px solid var(--border)}
+dl.hr-about dt{color:var(--muted)}
+dl.hr-about dd{margin:0;overflow-wrap:anywhere}
+dl.hr-about a{color:var(--accent)}
+.cm-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:calc(12px * var(--fs,1));color:var(--muted)}
+.cm-legend[hidden]{display:none}
+.cm-lg{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.cm-lg i{width:18px;height:5px;border-radius:3px;display:inline-block}
+.cm-lg b{width:11px;height:11px;border-radius:50%;border:1.5px dashed var(--muted);display:inline-block}
+.cm-lg b.km{width:2px;height:11px;border-radius:0;border:0;background:var(--muted)}
+.cm-lg-btn{margin-left:auto;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font:600 calc(13px * var(--fs,1)) 'Barlow Condensed',sans-serif;cursor:pointer}
+.cm-lg-btn[aria-pressed=true]{background:var(--accent2);border-color:var(--accent2);color:#fff}
 .rw-controls{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
 .rw-btn{min-height:44px;padding:0 12px;border:1px solid var(--border);background:var(--panel2);color:var(--text);
 border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-size:calc(15px * var(--fs,1));font-weight:600;cursor:pointer}
@@ -1445,8 +1464,13 @@ Install Weatherow app</button>
 // Adding a venue = add one entry with lat/lon/tz and a course; everything else follows.
 // icons/freshwater_bay.png is the WA swan: every WA venue uses it. The other Australian venues have their state's icon.
 // International venues get their national flag as a rounded tile, drawn here so no image files are needed.
-// (Simplified for a small tile: Spain without its coat of arms, the USA with nine stars.)
+// (Simplified for a small tile: Spain without its coat of arms, the USA with nine stars, a plain maple leaf for Canada.)
+const HEAD_NEW_UNTIL = '2026-12-06T00:00:00+08:00'; // the head races carry the "New" tag for their first week
 const FLAGS = {
+nl: '<rect width="96" height="32" fill="#AE1C28"/><rect y="32" width="96" height="32" fill="#fff"/><rect y="64" width="96" height="32" fill="#21468B"/>',
+be: '<rect width="32" height="96" fill="#000"/><rect x="32" width="32" height="96" fill="#FDDA24"/><rect x="64" width="32" height="96" fill="#EF3340"/>',
+ca: '<rect width="96" height="96" fill="#fff"/><rect width="22" height="96" fill="#D80621"/><rect x="74" width="22" height="96" fill="#D80621"/><path d="M48.0 29.1L51.2 36.2L55.2 34.1L53.6 44.6L59.2 39.6L60.4 43.0L66.0 42.1L63.6 49.7L66.0 51.4L57.2 58.1L58.4 62.3L48.8 60.6L48.8 67.7L47.2 67.7L47.2 60.6L37.6 62.3L38.8 58.1L30.0 51.4L32.4 49.7L30.0 42.1L35.6 43.0L36.8 39.6L42.4 44.6L40.8 34.1L44.8 36.2z" fill="#D80621"/>',
+cn: '<rect width="96" height="96" fill="#EE1C25"/><path d="M24.0 12.0L27.1 21.7L37.3 21.7L29.1 27.7L32.2 37.3L24.0 31.3L15.8 37.3L18.9 27.7L10.7 21.7L20.9 21.7zM47.6 5.7L47.5 9.0L50.6 10.2L47.4 11.1L47.3 14.4L45.4 11.7L42.2 12.6L44.2 9.9L42.4 7.2L45.5 8.3zM58.3 15.7L56.7 18.7L59.1 21.1L55.8 20.6L54.3 23.5L53.8 20.2L50.5 19.7L53.4 18.2L52.9 14.9L55.3 17.3zM55.0 27.4L56.0 30.6L59.4 30.6L56.7 32.5L57.7 35.7L55.0 33.8L52.3 35.7L53.3 32.5L50.6 30.6L54.0 30.6zM47.6 36.7L47.5 40.0L50.6 41.2L47.4 42.1L47.3 45.4L45.4 42.7L42.2 43.6L44.2 40.9L42.4 38.2L45.5 39.3z" fill="#FFFF00"/>',
 gb: '<clipPath id="u"><path d="M48 48h48v48zM48 48v48H0zM48 48H0V0zM48 48V0h48z"/></clipPath><rect width="96" height="96" fill="#012169"/><path d="M0 0L96 96M96 0L0 96" stroke="#fff" stroke-width="19"/><path d="M0 0L96 96M96 0L0 96" stroke="#C8102E" stroke-width="12.8" clip-path="url(#u)"/><path d="M48 0v96M0 48h96" stroke="#fff" stroke-width="32"/><path d="M48 0v96M0 48h96" stroke="#C8102E" stroke-width="19"/>',
 es: '<rect width="96" height="96" fill="#AA151B"/><rect y="24" width="96" height="48" fill="#F1BF00"/>',
 bg: '<rect width="96" height="32" fill="#fff"/><rect y="32" width="96" height="32" fill="#00966E"/><rect y="64" width="96" height="32" fill="#D62612"/>',
@@ -1920,6 +1944,272 @@ blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=-31.9
 bom: "https://weather.bom.gov.au/map/wind?lat=-31.95&lon=115.88&zoom=9",
 obsStation: { name: "Perth Metro", dist: "~4 km", json: "https://www.bom.gov.au/fwo/IDW60901/IDW60901.94608.json" },
 windStation: { name: "Melville Water (Inner Dolphin Pylon)", dist: "~9 km", json: "https://www.bom.gov.au/fwo/IDW60901/IDW60901.95620.json" }
+},
+// ── Head races (the Head Races tab) ── generated from the Weatherow priority-15 course register v0.1 (Excel + GeoJSON,
+// checked 2026-11-29). Every line is PROVISIONAL: estimated from organiser maps and imagery, not surveyed, not for navigation.
+// `stretches` are sections: runs of mapped segments that point much the same way, named by their distance from the start.
+{
+name: "Head of the Yarra, Melbourne, Australia", short: "Head of the Yarra", icon: "icons/lake_nagambie.png", state: "VIC", group: 'head', region: "Oceania", city: "Melbourne", country: "Australia",
+keywords: "hoty hoy head of the yarra melbourne victoria australia yarra river hr03", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 92, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "Head of the Yarra: 8 km nominal on the Yarra River at Melbourne, Australia. Point to point; racing direction: upstream. Start: Henley judges box near Princes Bridge. Finish: Hawthorn Bridge / Bridge Road.",
+  source: "Weatherow priority-15 course register v0.1 (HR03), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 8000, kmText: "8.0 km",
+  path: [[-37.819336,144.97097],[-37.819988,144.973359],[-37.820966,144.974879],[-37.822595,144.976291],[-37.82417,144.978029],[-37.825581,144.980093],[-37.826559,144.982482],[-37.827265,144.985089],[-37.828785,144.986772],[-37.830795,144.98851],[-37.832315,144.990193],[-37.833347,144.993072],[-37.833999,144.99595],[-37.83389,144.998448],[-37.833021,145.000728],[-37.831772,145.002683],[-37.831066,145.004041],[-37.831501,145.005996],[-37.832261,145.007299],[-37.833293,145.008331],[-37.83351,145.009743],[-37.832478,145.010612],[-37.831338,145.011155],[-37.83036,145.012947],[-37.830632,145.014685],[-37.832044,145.016368],[-37.832315,145.017617],[-37.831826,145.018866],[-37.831826,145.020278],[-37.832532,145.022016],[-37.833727,145.023102],[-37.834379,145.024785],[-37.833619,145.02636],[-37.832424,145.027501],[-37.831175,145.027338],[-37.829654,145.025926],[-37.828514,145.023862],[-37.827482,145.022016],[-37.826885,145.02055],[-37.826179,145.019083],[-37.826016,145.017617],[-37.825256,145.016477],[-37.823789,145.015662],[-37.821943,145.014956],[-37.82026,145.015065]],
+  stretches: [{"label":"0.0–1.6 km","bearing":125,"length":1560,"from":0,"to":7},{"label":"1.6–2.3 km","bearing":141,"length":720,"from":7,"to":10},{"label":"2.3–3.0 km","bearing":104,"length":760,"from":10,"to":13},{"label":"3.0–3.6 km","bearing":57,"length":590,"from":13,"to":16},{"label":"3.6–4.2 km","bearing":118,"length":590,"from":16,"to":20},{"label":"4.2–4.7 km","bearing":39,"length":460,"from":20,"to":23},{"label":"4.7–5.2 km","bearing":118,"length":480,"from":23,"to":26},{"label":"5.2–5.9 km","bearing":110,"length":750,"from":26,"to":31},{"label":"5.9–6.4 km","bearing":32,"length":470,"from":31,"to":34},{"label":"6.4–7.6 km","bearing":305,"length":1190,"from":34,"to":41},{"label":"7.6–8.2 km","bearing":347,"length":580,"from":41,"to":44}],
+  hr: {"id": "HR03", "name": "Head of the Yarra", "place": "Melbourne, Australia", "water": "Yarra River", "version": "2025 course map v3", "op": "REFERENCE — NOT SURVEYED", "official": 8000, "wording": "8 km nominal", "trace": 8154, "type": "Point to point", "flow": "Upstream", "tidal": "Tidal estuary", "hydro": "Estuary extends to near Dights Falls; discharge toward Port Phillip plus changing tidal influence; bends cause spatially variable current.", "bridges": "Swan St; Morell; Hoddle; Cremorne rail; Church St; MacRobertson; Burnley rail; freeway/footbridge; Wallen Rd; Hawthorn rail; Hawthorn Bridge", "restrict": "Multiple tight bends, low bridge arches, restricted river traffic and finish procedure; confirm organiser race briefing before race.", "start": "Henley judges box near Princes Bridge", "finish": "Hawthorn Bridge / Bridge Road", "map": "https://static1.squarespace.com/static/5192e800e4b09d4594e64d87/t/691a73fbfb41680fe8fb294e/1763341307559/Head%2Bof%2Bthe%2BYarra%2BCourse%2BMap.V3.pdf", "rules": "https://headoftheyarra.com/race-briefing", "hydroSrc": "https://bigbuild.vic.gov.au/__data/assets/pdf_file/0015/51090/MT-Technical-Appendix-U-Aquatic-Ecology-and-River-Health.pdf", "checked": "2026-11-29", "quality": "PROVISIONAL", "todo": "Map-derived geometry, especially narrow bends; confirm race lane / timing points."},
+  presets: []
+},
+lat: -37.8292, lon: 145.0062, tz: "Australia/Melbourne", tidal: false, tideMsg: "The lower Yarra is a tidal estuary, but Weatherow has no tide source for this reach, so no tide times are shown. A coastal forecast would not describe the river.",
+obsStation: { name: "Melbourne (Olympic Park)", dist: "~2 km", json: "https://www.bom.gov.au/fwo/IDV60901/IDV60901.95936.json" },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=-37.83;x=145.01;z=9;d=2;dl=2;dc=0;",
+bom: "https://weather.bom.gov.au/map/wind?lat=-37.83&lon=145.01&zoom=9"
+},
+{
+name: "Head of the River, London, United Kingdom", short: "Head of the River", icon: flagIcon('gb'), state: "UK", group: 'head', region: "Europe", city: "London", country: "United Kingdom",
+keywords: "horr head of the river race london united kingdom uk england great britain river thames tideway championship course mortlake chiswick putney hr02", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 99, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "Head of the River Race / Championship Course: 6.8 km (nominal; traditional 4 mi 374 yd) on the River Thames at London, United Kingdom. Point to point; racing direction: downstream, normally ebb tide. Start: University Stone, just downstream of Chiswick Bridge. Finish: University Stone at Putney, above Putney Bridge.",
+  source: "Weatherow priority-15 course register v0.1 (HR02), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 6800, kmText: "6.8 km",
+  path: [[51.472992,-0.270784],[51.471535,-0.267142],[51.47111,-0.263621],[51.471292,-0.259796],[51.472202,-0.256093],[51.473417,-0.2533],[51.475663,-0.251418],[51.478516,-0.250568],[51.481126,-0.250508],[51.483919,-0.249354],[51.485922,-0.247472],[51.487379,-0.244983],[51.48914,-0.241705],[51.489747,-0.238245],[51.489565,-0.234663],[51.489019,-0.231324],[51.487926,-0.229078],[51.48574,-0.227378],[51.483191,-0.22586],[51.480034,-0.225253],[51.476877,-0.225071],[51.474084,-0.223614],[51.470988,-0.221064],[51.468985,-0.218332],[51.467467,-0.215418]],
+  stretches: [{"label":"0.0–0.8 km","bearing":104,"length":810,"from":0,"to":3},{"label":"0.8–1.3 km","bearing":62,"length":510,"from":3,"to":5},{"label":"1.3–2.8 km","bearing":16,"length":1470,"from":5,"to":10},{"label":"2.8–3.3 km","bearing":48,"length":540,"from":10,"to":12},{"label":"3.3–4.1 km","bearing":91,"length":740,"from":12,"to":15},{"label":"4.1–6.3 km","bearing":160,"length":2190,"from":15,"to":22},{"label":"6.3–6.8 km","bearing":135,"length":560,"from":22,"to":24}],
+  hr: {"id": "HR02", "name": "Head of the River Race / Championship Course", "place": "London, United Kingdom", "water": "River Thames", "version": "2025 HORR map; conventional downstream course", "op": "REFERENCE — NOT SURVEYED", "official": 6800, "wording": "6.8 km (nominal; traditional 4 mi 374 yd)", "trace": 6815, "type": "Point to point", "flow": "Downstream, normally ebb tide", "tidal": "Tidal / reversing", "hydro": "Flood and ebb reverse; on race-day ebb current assists downstream; local velocity varies with depth, tide and rainfall. PLA notes unequal ebb/flood durations.", "bridges": "Chiswick (start area); Barnes; Hammersmith; Putney (finish area)", "restrict": "Stay in marked racing fairway; observe crossing, marshal, return-lane and bridge instructions and PLA tideway restrictions.", "start": "University Stone, just downstream of Chiswick Bridge", "finish": "University Stone at Putney, above Putney Bridge", "map": "https://www.horr.co.uk/wordpress/wp-content/uploads/2025/03/HORR-full-course-map-2025.pdf", "rules": "https://www.horr.co.uk/", "hydroSrc": "https://pla.co.uk/sites/default/files/2024-07/Tideway_Code.pdf", "checked": "2026-11-29", "quality": "PROVISIONAL", "todo": "Timing-centre estimates; current model requires tide phase, local velocity and gauge data."},
+  presets: []
+},
+lat: 51.4791, lon: -0.2409, tz: "Europe/London", tidal: false, tideMsg: "The Tideway is tidal and its stream reverses with the tide, but Weatherow has no tide source for this reach, so no tide times are shown. Use the Port of London Authority tide tables.",
+obsStation: { metar: ['EGLL'], cc: 'GB' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=51.48;x=-0.24;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "Head of the River Amstel, Amsterdam, Netherlands", short: "Head of the River Amstel", icon: flagIcon('nl'), state: "Netherlands", group: 'head', region: "Europe", city: "Amsterdam", country: "Netherlands",
+keywords: "head of the river amstel hotra the head amsterdam ouderkerk netherlands holland nederland amstel hr04", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 6, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "Head of the River Amstel: 8 km nominal on the Amstel at Amsterdam / Ouderkerk, Netherlands. Point to point; racing direction: towards Amsterdam / normally downstream. Start: Amsteldijk Noord 37 (rules); 38–39 on visitor page. Finish: KARZV De Hoop, Weesperzijde 1046A.",
+  source: "Weatherow priority-15 course register v0.1 (HR04), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 8000, kmText: "8.0 km",
+  path: [[52.298492,4.899225],[52.299383,4.898472],[52.300206,4.898472],[52.301372,4.899432],[52.302468,4.901077],[52.304046,4.903613],[52.305554,4.905738],[52.306788,4.907451],[52.307406,4.907451],[52.308777,4.906355],[52.310148,4.905601],[52.311794,4.905189],[52.31344,4.905395],[52.314812,4.905875],[52.316114,4.905326],[52.316937,4.906423],[52.317486,4.908],[52.318172,4.909097],[52.318926,4.908891],[52.31968,4.907383],[52.320572,4.904915],[52.321257,4.902379],[52.321532,4.899157],[52.322286,4.896689],[52.323314,4.895456],[52.324274,4.89525],[52.325783,4.895867],[52.327497,4.896964],[52.329074,4.897992],[52.330583,4.898609],[52.332092,4.89854],[52.33312,4.899705],[52.333463,4.901899],[52.334286,4.903681],[52.335383,4.905258],[52.336686,4.906218],[52.337852,4.906766],[52.33888,4.908205],[52.339703,4.910331],[52.340183,4.912592],[52.341486,4.91458],[52.342857,4.914512],[52.344228,4.913621],[52.345668,4.912798],[52.347314,4.912592],[52.348754,4.91129],[52.350057,4.910604],[52.351428,4.909645],[52.352252,4.908959]],
+  stretches: [{"label":"0.0–1.2 km","bearing":31,"length":1160,"from":0,"to":7},{"label":"1.2–1.7 km","bearing":345,"length":580,"from":7,"to":11},{"label":"1.7–2.7 km","bearing":18,"length":920,"from":11,"to":18},{"label":"2.7–3.2 km","bearing":300,"length":520,"from":18,"to":21},{"label":"3.2–3.6 km","bearing":286,"length":410,"from":21,"to":23},{"label":"3.6–4.9 km","bearing":10,"length":1300,"from":23,"to":31},{"label":"4.9–5.4 km","bearing":56,"length":470,"from":31,"to":34},{"label":"5.4–6.0 km","bearing":36,"length":620,"from":34,"to":38},{"label":"6.0–6.3 km","bearing":56,"length":360,"from":38,"to":40},{"label":"6.3–7.6 km","bearing":342,"length":1270,"from":40,"to":48}],
+  hr: {"id": "HR04", "name": "Head of the River Amstel", "place": "Amsterdam / Ouderkerk, Netherlands", "water": "Amstel", "version": "Current rules consulted 2026; map edition unclear", "op": "REFERENCE — NOT SURVEYED", "official": 8000, "wording": "8 km nominal", "trace": 7605, "type": "Point to point", "flow": "Towards Amsterdam / normally downstream", "tidal": "Managed, effectively non-tidal", "hydro": "Low-gradient controlled water network; pumping and rainfall may change local flow magnitude/direction. Verify water manager conditions.", "bridges": "Rozenoordbrug; Utrechtsebrug; Berlagebrug; Nieuwe Amstelbrug if on current alignment", "restrict": "Temporary navigation closures; use specified bridge openings, follow marshal guidance; confirm current bridge restrictions.", "start": "Amsteldijk Noord 37 (rules); 38–39 on visitor page", "finish": "KARZV De Hoop, Weesperzijde 1046A", "map": "https://headoftheriver.nl/en/deelnemers/stuurliedeninstructie/documents/Baankaart_Oudekerk_Amsterdam.pdf", "rules": "https://headoftheriver.nl/en/deelnemers/bepaling/", "hydroSrc": "https://www.waternet.nl/siteassets/projecten/ronde-hoep-calamiteitenberging/vragen-en-antwoorden-calamiteitenberging-de-ronde-hoep-2015.pdf", "checked": "2026-11-29", "quality": "PROVISIONAL — RECHECK", "todo": "Current rules landmark differs from older finish near Nieuwe Amstelbrug; official georeferenced start/finish and current full route map needed."},
+  presets: []
+},
+lat: 52.325, lon: 4.9049, tz: "Europe/Amsterdam", tidal: false,
+obsStation: { metar: ['EHAM'], cc: 'NL' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=52.33;x=4.90;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "BaselHead, Basel, Switzerland", short: "BaselHead", icon: flagIcon('ch'), state: "Switzerland", group: 'head', region: "Europe", city: "Basel", country: "Switzerland",
+keywords: "baselhead basel head mirabaud classic basel switzerland schweiz rhine rhein hr05", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 96, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "BaselHead – Mirabaud Classic: 6.4 km nominal on the Rhine at Basel, Switzerland. Out and back, 180°; racing direction: upstream first; downstream return. Start: Kaserne / Klingental (near Mittlere Brücke). Finish: Kaserne / Klingental.",
+  source: "Weatherow priority-15 course register v0.1 (HR05), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 6400, kmText: "6.4 km",
+  path: [[47.562971,7.587343],[47.561428,7.588486],[47.559886,7.590086],[47.558171,7.5918],[47.557257,7.593629],[47.556343,7.596086],[47.556,7.598886],[47.556,7.601743],[47.556343,7.604886],[47.557029,7.607857],[47.557943,7.611],[47.558686,7.614029],[47.559486,7.616771],[47.560171,7.619343],[47.560686,7.621914],[47.560457,7.622657],[47.559486,7.623114],[47.558857,7.621914],[47.558171,7.619457],[47.557714,7.616943],[47.5572,7.614257],[47.5568,7.611229],[47.555886,7.608257],[47.555428,7.605057],[47.555371,7.6018],[47.555371,7.598886],[47.555771,7.596029],[47.556571,7.593572],[47.557657,7.591343],[47.5592,7.589686],[47.560629,7.588143],[47.562457,7.5866]],
+  stretches: [{"label":"0.0–0.6 km","bearing":148,"length":630,"from":0,"to":3,"leg":"O"},{"label":"0.6–1.0 km","bearing":122,"length":380,"from":3,"to":5,"leg":"O"},{"label":"1.0–3.1 km","bearing":77,"length":2100,"from":5,"to":15,"leg":"O"},{"label":"3.2–4.7 km","bearing":252,"length":1440,"from":16,"to":23,"leg":"R"},{"label":"4.7–5.3 km","bearing":273,"length":680,"from":23,"to":26,"leg":"R"},{"label":"5.3–5.8 km","bearing":301,"length":410,"from":26,"to":28,"leg":"R"},{"label":"5.8–6.4 km","bearing":326,"length":640,"from":28,"to":31,"leg":"R"}],
+  legs: [["O",0,15],["T",15,16],["R",16,31]],
+  turns: [{"at":[47.559972,7.622886],"label":"Turn zone"}],
+  hr: {"id": "HR05", "name": "BaselHead – Mirabaud Classic", "place": "Basel, Switzerland", "water": "Rhine", "version": "2025 regulations map; current races page", "op": "REFERENCE — NOT SURVEYED", "official": 6400, "wording": "6.4 km nominal", "trace": 6397, "type": "Out and back, 180°", "flow": "Upstream first; downstream return", "tidal": "Non-tidal", "hydro": "Substantial freshwater stream; variable discharge, bridge acceleration and eddies. Birsfelden hydroelectric control upstream.", "bridges": "Mittlere Brücke; Wettsteinbrücke; Schwarzwaldbrücke", "restrict": "Separate directional corridors; 180° turn upstream of city bridges below weir; bridge and turn penalties; no unapproved crossing.", "start": "Kaserne / Klingental (near Mittlere Brücke)", "finish": "Kaserne / Klingental", "map": "https://baselhead.org/wp-content/uploads/2024/08/Regulations-MIRABAUD-BaselHead-2025-MMS.pdf", "rules": "https://baselhead.org/en/races/", "hydroSrc": "https://www.hydrodaten.admin.ch/en/seen-und-fluesse/stations/2289", "checked": "2026-11-29", "quality": "PROVISIONAL", "todo": "Official map Annex 1 shows turn zone but not geodetic buoy position; approximate turn entry/exit only."},
+  presets: []
+},
+lat: 47.5582, lon: 7.6042, tz: "Europe/Zurich", tidal: false,
+obsStation: { metar: ['LFSB'], cc: 'FR' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=47.56;x=7.60;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "SilverSkiff, Turin, Italy", short: "SilverSkiff", icon: flagIcon('it'), state: "Italy", group: 'head', region: "Europe", city: "Turin", country: "Italy",
+keywords: "silverskiff silver skiff turin torino italy italia po river cerea hr06", newUntil: HEAD_NEW_UNTIL, wx: 'po-turin',
+course: {
+  bearing: 186, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "SilverSkiff: 11,000 m on the Po at Turin, Italy. Out and back, buoy turn; racing direction: upstream first (hill-bank lane); downstream return (city-bank lane). Start: RSC Cerea. Finish: RSC Cerea.",
+  source: "Weatherow priority-15 course register v0.1 (HR06), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 11000, kmText: "11.0 km",
+  path: [[45.054733,7.688726],[45.053134,7.68746],[45.051533,7.686993],[45.049333,7.68666],[45.047133,7.68626],[45.0454,7.685527],[45.044,7.683861],[45.043067,7.681862],[45.0424,7.679596],[45.041333,7.678329],[45.039333,7.677996],[45.0374,7.678263],[45.035666,7.678929],[45.033933,7.678396],[45.032333,7.676796],[45.0312,7.67553],[45.03,7.674531],[45.0282,7.674197],[45.0266,7.674664],[45.024867,7.674597],[45.0232,7.674397],[45.0212,7.67433],[45.02,7.674264],[45.0184,7.67533],[45.017333,7.67693],[45.015867,7.678663],[45.014333,7.680195],[45.012534,7.681595],[45.0112,7.682528],[45.010733,7.681395],[45.012133,7.680462],[45.013934,7.679263],[45.015467,7.67773],[45.016867,7.675863],[45.018,7.674531],[45.0194,7.673664],[45.021267,7.673398],[45.023267,7.673597],[45.025067,7.673664],[45.0268,7.673664],[45.028333,7.673398],[45.029867,7.673798],[45.031333,7.674797],[45.032533,7.676197],[45.034,7.677263],[45.035333,7.677863],[45.036867,7.677263],[45.0386,7.676796],[45.040534,7.67693],[45.042133,7.677863],[45.043,7.679462],[45.0438,7.681395],[45.0446,7.683594],[45.045733,7.684661],[45.0472,7.685394],[45.049467,7.68586],[45.051667,7.68626],[45.053067,7.686793],[45.054733,7.687793]],
+  stretches: [{"label":"0.0–1.1 km","bearing":194,"length":1080,"from":0,"to":5,"leg":"O"},{"label":"1.1–1.8 km","bearing":231,"length":740,"from":5,"to":9,"leg":"O"},{"label":"1.8–2.7 km","bearing":180,"length":840,"from":9,"to":13,"leg":"O"},{"label":"2.7–3.2 km","bearing":215,"length":530,"from":13,"to":16,"leg":"O"},{"label":"3.2–4.3 km","bearing":181,"length":1120,"from":16,"to":22,"leg":"O"},{"label":"4.3–5.5 km","bearing":146,"length":1180,"from":22,"to":28,"leg":"O"},{"label":"5.6–6.7 km","bearing":328,"length":1150,"from":29,"to":35,"leg":"R"},{"label":"6.7–7.9 km","bearing":1,"length":1170,"from":35,"to":41,"leg":"R"},{"label":"7.9–8.6 km","bearing":28,"length":690,"from":41,"to":45,"leg":"R"},{"label":"8.6–9.4 km","bearing":360,"length":780,"from":45,"to":49,"leg":"R"},{"label":"9.4–9.9 km","bearing":59,"length":530,"from":49,"to":52,"leg":"R"},{"label":"9.9–11.1 km","bearing":16,"length":1190,"from":52,"to":58,"leg":"R"}],
+  legs: [["O",0,28],["T",28,29],["R",29,58]],
+  turns: [{"at":[45.010967,7.681961],"label":"Turn zone"}],
+  hr: {"id": "HR06", "name": "SilverSkiff", "place": "Turin, Italy", "water": "Po", "version": "2026 regatta rules and organiser route guide", "op": "REFERENCE — NOT SURVEYED", "official": 11000, "wording": "11,000 m", "trace": 11105, "type": "Out and back, buoy turn", "flow": "Upstream first (hill-bank lane); downstream return (city-bank lane)", "tidal": "Non-tidal", "hydro": "Freshwater flow generally north through Turin; rainfall, tributaries and river regulation alter speed; expect opposite longitudinal effect on each leg.", "bridges": "Ponte Isabella; Ponte Balbis / Molinette; Passerella Turin Marathon", "restrict": "Uphill: designated hill-side arch(es); downhill: city-side permitted arch(es); stay in direction-specific buoy line; tight Sangone and Fiat curves.", "start": "RSC Cerea", "finish": "RSC Cerea", "map": "https://www.silverskiff.org/en/route/", "rules": "https://www.silverskiff.org/en/race-regulations/", "hydroSrc": "https://www.arpa.piemonte.it/rischi_naturali/snippets_arpa_graphs/dettaglio_bis/?id=001272703", "checked": "2026-11-29", "quality": "PROVISIONAL", "todo": "Turn at Isolotto di Moncalieri; lane trace indicative, verify exact buoy and individual bridge arches."},
+  presets: []
+},
+lat: 45.0366, lon: 7.684, tz: "Europe/Rome", tidal: false,
+obsStation: { metar: ['LIMF'], cc: 'IT' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=45.04;x=7.68;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "D’Inverno sul Po, Turin, Italy", short: "D’Inverno sul Po", icon: flagIcon('it'), state: "Italy", group: 'head', region: "Europe", city: "Turin", country: "Italy",
+keywords: "d'inverno sul po dinverno inverno sul po dsp turin torino italy italia po river esperia hr13", newUntil: HEAD_NEW_UNTIL, wx: 'po-turin',
+course: {
+  bearing: 21, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "D’Inverno sul Po: 5,000 m main course on the Po at Turin, Italy. Point to point; racing direction: downstream. Start: Passerella Turin Marathon (5 km course). Finish: Murazzi Gipo Farassino, near SC Esperia.",
+  source: "Weatherow priority-15 course register v0.1 (HR13), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 5000, kmText: "5.0 km",
+  path: [[45.0254,7.673931],[45.027133,7.673731],[45.0286,7.673597],[45.029867,7.673997],[45.0314,7.675197],[45.032533,7.676463],[45.033867,7.677796],[45.035267,7.678063],[45.037,7.677529],[45.038667,7.676997],[45.040534,7.677196],[45.0422,7.678396],[45.043,7.680728],[45.043867,7.682795],[45.044867,7.684527],[45.046533,7.685394],[45.0486,7.68586],[45.0508,7.686393],[45.052466,7.686793],[45.054,7.68766],[45.056067,7.689059],[45.0576,7.690525],[45.0594,7.691792],[45.0612,7.693191],[45.062533,7.69459]],
+  stretches: [{"label":"0.0–0.5 km","bearing":1,"length":500,"from":0,"to":3},{"label":"0.5–1.0 km","bearing":34,"length":540,"from":3,"to":6},{"label":"1.0–2.0 km","bearing":3,"length":960,"from":6,"to":11},{"label":"2.0–2.6 km","bearing":58,"length":570,"from":11,"to":14},{"label":"2.6–4.7 km","bearing":22,"length":2150,"from":14,"to":24}],
+  hr: {"id": "HR13", "name": "D’Inverno sul Po", "place": "Turin, Italy", "water": "Po", "version": "2026 rules / 2027 announced 5 km; linked map includes older 6 km labels", "op": "REFERENCE — NOT SURVEYED", "official": 5000, "wording": "5,000 m main course", "trace": 4713, "type": "Point to point", "flow": "Downstream", "tidal": "Non-tidal", "hydro": "Variable freshwater flow towards north; rainfall/tributaries affect velocity; ARPA Torino Murazzi gauge.", "bridges": "Passerella Turin Marathon; Ponte Balbis; Ponte Isabella; Ponte Umberto I", "restrict": "Race arches on left (orographic) and non-racing arches on right; prohibited crossing except directed; finish no stopping and no approach to bridge downstream of Esperia.", "start": "Passerella Turin Marathon (5 km course)", "finish": "Murazzi Gipo Farassino, near SC Esperia", "map": "https://invernosulpo.it/images/img/mappa-percorso-2026.jpg", "rules": "https://invernosulpo.it/images/pdf/Regolamento-domenica_DInverno-sul-Po-2026.pdf", "hydroSrc": "https://www.arpa.piemonte.it/rischi_naturali/snippets_arpa_graphs/dettaglio_bis/?id=001272703", "checked": "2026-11-29", "quality": "PROVISIONAL — RECHECK", "todo": "The linked map labels 6,000 m start (older variant), whereas current announced 5,000 m starts at footbridge; use 5 km geometry, confirm 2027 final rules."},
+  presets: []
+},
+lat: 45.0366, lon: 7.684, tz: "Europe/Rome", tidal: false,
+obsStation: { metar: ['LIMF'], cc: 'IT' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=45.04;x=7.68;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "Head of Prague, Prague, Czechia", short: "Head of Prague", icon: flagIcon('cz'), state: "Czechia", group: 'head', region: "Europe", city: "Prague", country: "Czechia",
+keywords: "hop head of prague praha czechia czech republic vltava moldau hr09", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 4, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "Head of Prague: 6,400 m on the Vltava at Prague, Czech Republic. Downstream then upstream, U-turn; racing direction: downstream then upstream. Start: Barrandovský most, Podolí side. Finish: Smíchov side opposite VK Blesk.",
+  source: "Weatherow priority-15 course register v0.1 (HR09), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 6400, kmText: "6.4 km",
+  path: [[50.038699,14.407028],[50.040522,14.407967],[50.042621,14.408962],[50.044886,14.409847],[50.04704,14.41062],[50.049139,14.411394],[50.051293,14.4125],[50.053392,14.41366],[50.055547,14.414655],[50.057646,14.41565],[50.060076,14.416424],[50.062175,14.415374],[50.063998,14.414268],[50.065821,14.413384],[50.067809,14.412997],[50.069853,14.412334],[50.071787,14.411726],[50.073775,14.411228],[50.074549,14.411118],[50.074438,14.409902],[50.07256,14.410178],[50.070516,14.410897],[50.068251,14.411394],[50.066152,14.411726],[50.064716,14.411836],[50.063501,14.411892],[50.062175,14.411947],[50.060629,14.411781],[50.059027,14.411615],[50.057314,14.41156],[50.055768,14.411339],[50.054111,14.411173]],
+  stretches: [{"label":"0.0–2.5 km","bearing":16,"length":2470,"from":0,"to":10,"leg":"O"},{"label":"2.5–4.1 km","bearing":347,"length":1660,"from":10,"to":18,"leg":"O"},{"label":"4.2–6.5 km","bearing":178,"length":2270,"from":19,"to":31,"leg":"R"}],
+  legs: [["O",0,18],["T",18,19],["R",19,31]],
+  turns: [{"at":[50.074494,14.41051],"label":"Turn zone"}],
+  hr: {"id": "HR09", "name": "Head of Prague", "place": "Prague, Czech Republic", "water": "Vltava", "version": "2026 organiser race description / U-turn map", "op": "REFERENCE — NOT SURVEYED", "official": 6400, "wording": "6,400 m", "trace": 6492, "type": "Downstream then upstream, U-turn", "flow": "Downstream then upstream", "tidal": "Non-tidal", "hydro": "Regulated freshwater river; flow variable with catchment/discharge and upstream dam operations. Current differs on each leg; check PVL gauge.", "bridges": "Barrandov (start); rail bridge / Vyšehrad; Palackého; turn before Jiráskův", "restrict": "Two turn buoys approximately 120 m beyond Palacký Bridge; go through specified second/third arch; return on Smíchov (left) bank, obey marshals and event navigation restrictions.", "start": "Barrandovský most, Podolí side", "finish": "Smíchov side opposite VK Blesk", "map": "https://row.headofprague.com/HOP_UTURN.pdf", "rules": "https://headofprague.com/head-of-prague/", "hydroSrc": "https://www.pvl.cz/portal/sap/text/Mereni.aspx?id=VLCH&oid=2", "checked": "2026-11-29", "quality": "PROVISIONAL", "todo": "Turn-zone crossing and finish latitude approximated; actual buoy placement and route side must be verified."},
+  presets: []
+},
+lat: 50.06, lon: 14.4118, tz: "Europe/Prague", tidal: false,
+obsStation: { metar: ['LKPR'], cc: 'CZ' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=50.06;x=14.41;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "Brugge Boat Race, Bruges, Belgium", short: "Brugge Boat Race", icon: flagIcon('be'), state: "Belgium", group: 'head', region: "Europe", city: "Bruges", country: "Belgium",
+keywords: "bbr brugge boat race bruges brugge belgium belgie ostend bruges canal oostende hr14", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 80, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "Brugge Boat Race – Sunday head: 5,000 m on the Ostend–Bruges Canal at Bruges, Belgium. Point to point; racing direction: generally eastbound. Start: Nieuwegebrug. Finish: KRB clubhouse, Waggelwater.",
+  source: "Weatherow priority-15 course register v0.1 (HR14), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 5000, kmText: "5.0 km",
+  path: [[51.209435,3.125925],[51.209907,3.131354],[51.210379,3.137137],[51.211205,3.143038],[51.212267,3.149174],[51.213329,3.15531],[51.214627,3.161448],[51.216043,3.167584],[51.217105,3.17372],[51.217224,3.179857],[51.217578,3.185876],[51.217932,3.191658],[51.217342,3.197677]],
+  stretches: [{"label":"0.0–4.7 km","bearing":78,"length":4700,"from":0,"to":11},{"label":"4.7–5.1 km","bearing":99,"length":420,"from":11,"to":12}],
+  hr: {"id": "HR14", "name": "Brugge Boat Race – Sunday head", "place": "Bruges, Belgium", "water": "Ostend–Bruges Canal", "version": "2025 fact sheet and rules", "op": "REFERENCE — NOT SURVEYED", "official": 5000, "wording": "5,000 m", "trace": 5124, "type": "Point to point", "flow": "Generally eastbound", "tidal": "Managed inland canal; non-tidal estimate", "hydro": "Water level and flow controlled by navigation infrastructure; low/variable current expected, not measured. Commercial vessel wakes.", "bridges": "Nieuwegebrug (start area); canal bridges along route; Waggelwater bridge/rail bridge near finish", "restrict": "Sunday individual starts; Saturday eight pairs side by side; marshal staging west of Nieuwege bridge and regulated canal traffic.", "start": "Nieuwegebrug", "finish": "KRB clubhouse, Waggelwater", "map": "https://bruggeboatrace.be/wp-content/uploads/2024/12/BBR2025_Fact-Sheet.pdf", "rules": "https://bruggeboatrace.be/wp-content/uploads/2025/02/BBR-2025-Wedstrijdreglement_FoodLink-Cup_zondag.pdf", "hydroSrc": null, "checked": "2026-11-29", "quality": "PROVISIONAL", "todo": "Fact sheet locates endpoints, not surveyed race corridor. Verify timing marks, bridge schedule and canal operations."},
+  presets: []
+},
+lat: 51.2142, lon: 3.1615, tz: "Europe/Brussels", tidal: false,
+obsStation: { metar: ['EBOS'], cc: 'BE' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=51.21;x=3.16;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "Budapest Cup, Budapest, Hungary", short: "Budapest Cup", icon: flagIcon('hu'), state: "Hungary", group: 'head', region: "Europe", city: "Budapest", country: "Hungary",
+keywords: "budapest cup budapest kupa bp cup hungary magyarorszag danube duna obuda hr15", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 200, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "Budapest Cup: 3,600 m current official event on the Danube / Óbuda branch at Budapest, Hungary. Point to point; racing direction: downstream. Start: North end of Óbuda Island, narrow branch beside fence / tent. Finish: 50 m downstream of Rozmaring restaurant.",
+  source: "Weatherow priority-15 course register v0.1 (HR15), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 3600, kmText: "3.6 km",
+  path: [[47.561712,19.060273],[47.560615,19.058141],[47.559457,19.056252],[47.55775,19.054241],[47.556105,19.052413],[47.554398,19.050768],[47.552752,19.049306],[47.550741,19.048636],[47.548669,19.047844],[47.546779,19.047722],[47.54489,19.047417],[47.542695,19.047356],[47.540867,19.047417],[47.539038,19.047661],[47.537149,19.047478],[47.53532,19.046381],[47.533918,19.045346],[47.532333,19.04431]],
+  stretches: [{"label":"0.0–1.3 km","bearing":220,"length":1300,"from":0,"to":6},{"label":"1.3–3.3 km","bearing":186,"length":1970,"from":6,"to":15},{"label":"3.3–3.6 km","bearing":205,"length":370,"from":15,"to":17}],
+  hr: {"id": "HR15", "name": "Budapest Cup", "place": "Budapest, Hungary", "water": "Danube / Óbuda branch", "version": "2026 Hungarian federation race notice", "op": "REFERENCE — NOT SURVEYED", "official": 3600, "wording": "3,600 m current official event", "trace": 3641, "type": "Point to point", "flow": "Downstream", "tidal": "Non-tidal", "hydro": "Variable Danube discharge, flow split around islands; branch may have different speed from main channel. High water and wakes important.", "bridges": "Árpád Bridge vicinity; smaller island access bridge; verify exact race-day openings", "restrict": "Narrow branch west of Óbuda Island, bends, bridge piers and open main river; obey marshals and race exclusions.", "start": "North end of Óbuda Island, narrow branch beside fence / tent", "finish": "50 m downstream of Rozmaring restaurant", "map": "https://bpcupregatta.com/the-rowing-course/", "rules": "https://www.hunrowing.hu/verseny/34-gr-szechenyi-istvan-emlekverseny-es-14-nemzetkozi-budapest-kupa/", "hydroSrc": "https://www.hydroinfo.hu/tables/ENG/442027H.html", "checked": "2026-11-29", "quality": "PROVISIONAL", "todo": "Older sources mention a different course/distance; current race description governs. Exact location of start fence/timing marks needs survey."},
+  presets: []
+},
+lat: 47.5475, lon: 19.0499, tz: "Europe/Budapest", tidal: false,
+obsStation: { metar: ['LHBP'], cc: 'HU' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=47.55;x=19.05;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "Head of the Charles, Boston, USA", short: "Head of the Charles", icon: flagIcon('us'), state: "USA", group: 'head', region: "North America", city: "Boston", country: "USA",
+keywords: "hocr head of the charles regatta boston cambridge massachusetts usa united states america charles river hr01", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 299, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "Head of the Charles: 3 miles (approximate conversion) on the Charles River at Boston / Cambridge, USA. Point to point; racing direction: upstream. Start: DeWolfe / Boston University boathouse in Lower Basin. Finish: Near Eliot Bridge upstream end of race, before Henderson Boathouse vicinity.",
+  source: "Weatherow priority-15 course register v0.1 (HR01), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 4828, kmText: "approx. 4.8 km",
+  path: [[42.352786,-71.107733],[42.35272,-71.110821],[42.352818,-71.112628],[42.353607,-71.114435],[42.354625,-71.115749],[42.356005,-71.116734],[42.357319,-71.117161],[42.358961,-71.116866],[42.360998,-71.116669],[42.362575,-71.116866],[42.364316,-71.116997],[42.36586,-71.116866],[42.367207,-71.117194],[42.368324,-71.117884],[42.368784,-71.119034],[42.368882,-71.121005],[42.368718,-71.122417],[42.369014,-71.123469],[42.369638,-71.124487],[42.370722,-71.125308],[42.371773,-71.125867],[42.372758,-71.126918],[42.373613,-71.128232],[42.37404,-71.129874],[42.373744,-71.131386],[42.373054,-71.132634],[42.372331,-71.133061],[42.371313,-71.1327],[42.370328,-71.13201],[42.369342,-71.131944],[42.368751,-71.132338],[42.368159,-71.133225],[42.367535,-71.134638],[42.366845,-71.136149],[42.366123,-71.137233],[42.365236,-71.138481]],
+  stretches: [{"label":"0.0–0.4 km","bearing":271,"length":400,"from":0,"to":2},{"label":"0.4–1.1 km","bearing":323,"length":650,"from":2,"to":6},{"label":"1.1–2.3 km","bearing":357,"length":1240,"from":6,"to":13},{"label":"2.3–2.7 km","bearing":277,"length":390,"from":13,"to":16},{"label":"2.7–3.6 km","bearing":314,"length":890,"from":16,"to":23},{"label":"3.6–4.3 km","bearing":199,"length":770,"from":23,"to":30},{"label":"4.3–5.0 km","bearing":232,"length":640,"from":30,"to":35}],
+  hr: {"id": "HR01", "name": "Head of the Charles", "place": "Boston / Cambridge, USA", "water": "Charles River", "version": "2025 athlete guide; 2026 rules page", "op": "REFERENCE — NOT SURVEYED", "official": 4828, "wording": "3 miles (approximate conversion)", "trace": 4985, "type": "Point to point", "flow": "Upstream", "tidal": "Non-tidal freshwater basin", "hydro": "Flow normally toward Boston Harbor; dam/pump-controlled level; runoff varies. No fixed on-course speed established.", "bridges": "BU Bridge / railroad trestle; River Street; Western Avenue; Weeks Footbridge; Anderson; Eliot", "restrict": "Use designated arches; watch sharp bends and bridge piers, especially Anderson and Eliot. Race buoy rules apply.", "start": "DeWolfe / Boston University boathouse in Lower Basin", "finish": "Near Eliot Bridge upstream end of race, before Henderson Boathouse vicinity", "map": "https://hocr.org/wp-content/uploads/2025/10/25HOCR_Athlete-Guide_Final.pdf", "rules": "https://hocr.org/competitors/rules-guidelines/", "hydroSrc": "https://www.mass.gov/doc/charles-river-esplanade-new-basin-complex-rmp/download", "checked": "2026-11-29", "quality": "PROVISIONAL", "todo": "Approx. timing line and lane trace; confirm current guide, start and finish crossing and 2026 official measured distance."},
+  presets: []
+},
+lat: 42.3658, lon: -71.1241, tz: "America/New_York", tidal: false,
+obsStation: { metar: ['KBOS'], nws: 'KBOS', cc: 'US', state2: 'MA' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=42.37;x=-71.12;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "Head of the Hooch, Chattanooga, USA", short: "Head of the Hooch", icon: flagIcon('us'), state: "USA", group: 'head', region: "North America", city: "Chattanooga", country: "USA",
+keywords: "hooch hoth head of the hooch chattanooga tennessee usa united states america tennessee river hr07", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 238, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "Head of the Hooch: 4,500 m on the Tennessee River at Chattanooga, USA. Point to point; racing direction: downstream. Start: Marked line in upstream chute below red steel channel marker. Finish: Ross's Landing, between Market Street and Olgiati bridges.",
+  source: "Weatherow priority-15 course register v0.1 (HR07), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 4500, kmText: "4.5 km",
+  path: [[35.074229,-85.27849],[35.07169,-85.278181],[35.06909,-85.278119],[35.066429,-85.278367],[35.063767,-85.278924],[35.061786,-85.280038],[35.059929,-85.281586],[35.058133,-85.283195],[35.056957,-85.285424],[35.055657,-85.287714],[35.05479,-85.2905],[35.054481,-85.293286],[35.054667,-85.295886],[35.055595,-85.298424],[35.056214,-85.301333],[35.057267,-85.30381],[35.057514,-85.30641],[35.057514,-85.308824],[35.057576,-85.311486]],
+  stretches: [{"label":"0.0–1.2 km","bearing":182,"length":1170,"from":0,"to":4},{"label":"1.2–1.9 km","bearing":212,"length":740,"from":4,"to":7},{"label":"1.9–2.7 km","bearing":241,"length":770,"from":7,"to":10},{"label":"2.7–3.2 km","bearing":268,"length":490,"from":10,"to":12},{"label":"3.2–4.7 km","bearing":283,"length":1480,"from":12,"to":18}],
+  hr: {"id": "HR07", "name": "Head of the Hooch", "place": "Chattanooga, USA", "water": "Tennessee River", "version": "2026 4,500 m official course map", "op": "REFERENCE — NOT SURVEYED", "official": 4500, "wording": "4,500 m", "trace": 4651, "type": "Point to point", "flow": "Downstream", "tidal": "Non-tidal regulated", "hydro": "Tailwater below Chickamauga Dam; TVA releases and reservoir operations change velocity; channel markers, eddies, wind and vessel wakes.", "bridges": "Veterans (south race channel); Walnut Street; Market Street; Olgiati (after finish)", "restrict": "Follow marked south channel of island; separate return lane; large steel channel markers, narrow chute and bridge piers; continue past finish to turnaround.", "start": "Marked line in upstream chute below red steel channel marker", "finish": "Ross's Landing, between Market Street and Olgiati bridges", "map": "https://headofthehooch.org/venuemaps", "rules": "https://headofthehooch.org/rules", "hydroSrc": "https://www.tva.com/environment/lake-levels", "checked": "2026-11-29", "quality": "PROVISIONAL", "todo": "Finish map and start map reviewed; precise timing-line/buoy coordinates remain unverified."},
+  presets: []
+},
+lat: 35.0602, lon: -85.2905, tz: "America/New_York", tidal: false,
+obsStation: { metar: ['KCHA'], nws: 'KCHA', cc: 'US', state2: 'TN' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=35.06;x=-85.29;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "Head of the Schuylkill, Philadelphia, USA", short: "Head of the Schuylkill", icon: flagIcon('us'), state: "USA", group: 'head', region: "North America", city: "Philadelphia", country: "USA",
+keywords: "hosr head of the schuylkill regatta philadelphia philly pennsylvania usa united states america schuylkill river hr08", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 178, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "Head of the Schuylkill: Approx. 3,800 m on the Schuylkill River at Philadelphia, USA. Point to point; racing direction: downstream. Start: ~100 m below 2,000 m sprint start at Hunting Park Ave. Finish: Sculpture Gardens, ~250–300 m upstream of Boathouse Row.",
+  source: "Weatherow priority-15 course register v0.1 (HR08), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 3800, kmText: "3.8 km",
+  path: [[40.000029,-75.19286],[39.998229,-75.193271],[39.996531,-75.193836],[39.995143,-75.194968],[39.9936,-75.196613],[39.992109,-75.198052],[39.990463,-75.199492],[39.988766,-75.201085],[39.987326,-75.202577],[39.986091,-75.203656],[39.984703,-75.204427],[39.983006,-75.204376],[39.981566,-75.203296],[39.980177,-75.201754],[39.979097,-75.199955],[39.978583,-75.198052],[39.977863,-75.196253],[39.976577,-75.194454],[39.974931,-75.193477],[39.973286,-75.192808],[39.971486,-75.19214],[39.970457,-75.191677]],
+  stretches: [{"label":"0.0–0.6 km","bearing":198,"length":580,"from":0,"to":3},{"label":"0.6–2.2 km","bearing":211,"length":1610,"from":3,"to":11},{"label":"2.2–2.8 km","bearing":139,"length":580,"from":11,"to":14},{"label":"2.8–3.3 km","bearing":121,"length":550,"from":14,"to":17},{"label":"3.3–4.0 km","bearing":161,"length":720,"from":17,"to":21}],
+  hr: {"id": "HR08", "name": "Head of the Schuylkill", "place": "Philadelphia, USA", "water": "Schuylkill River", "version": "2026 regulations; organiser 2018 aerial maps still linked", "op": "REFERENCE — NOT SURVEYED", "official": 3800, "wording": "Approx. 3,800 m", "trace": 4045, "type": "Point to point", "flow": "Downstream", "tidal": "Non-tidal above Fairmount Dam", "hydro": "Impounded freshwater reach with normal downstream flow and discharge variability; current accelerates at constrictions.", "bridges": "Strawberry Mansion; Columbia Railroad; Connecting Railroad; Girard Avenue", "restrict": "Yellow buoys port; orange starboard; use buoyed arches; tight turn around Columbia Bridge / Peters Island; traffic separated.", "start": "~100 m below 2,000 m sprint start at Hunting Park Ave", "finish": "Sculpture Gardens, ~250–300 m upstream of Boathouse Row", "map": "https://hosr.org/course-map/", "rules": "https://hosr.org/schedule/rules/", "hydroSrc": "https://waterdata.usgs.gov/monitoring-location/USGS-01474500/", "checked": "2026-11-29", "quality": "PROVISIONAL — RECHECK", "todo": "Current 2026 rules confirmed; historic aerials have uncertain line placement; >5% distance discrepancy requires re-digitizing / latest timing lines."},
+  presets: []
+},
+lat: 39.9845, lon: -75.1977, tz: "America/New_York", tidal: false,
+obsStation: { metar: ['KPHL'], nws: 'KPHL', cc: 'US', state2: 'PA' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=39.98;x=-75.20;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "Head of the Lake, Seattle, USA", short: "Head of the Lake", icon: flagIcon('us'), state: "USA", group: 'head', region: "North America", city: "Seattle", country: "USA",
+keywords: "hotl head of the lake seattle washington usa united states america lake union portage bay montlake cut union bay lake washington hr10", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 75, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "Head of the Lake: 3 miles (approximate conversion) on the Lake Union / Portage Bay / Montlake Cut / Union Bay at Seattle, USA. Point to point with buoyed 3-point turn; racing direction: generally east then northwest. Start: Northeast Lake Union, College Club dock. Finish: Union Bay near UW Conibear Shellhouse.",
+  source: "Weatherow priority-15 course register v0.1 (HR10), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 4828, kmText: "approx. 4.8 km",
+  path: [[47.645717,-122.328099],[47.647591,-122.327084],[47.649933,-122.325366],[47.651729,-122.3231],[47.651807,-122.320992],[47.65087,-122.318805],[47.648996,-122.316618],[47.647825,-122.314353],[47.647357,-122.311463],[47.647201,-122.30873],[47.647201,-122.305371],[47.647201,-122.302403],[47.647201,-122.299669],[47.647279,-122.297014],[47.647279,-122.29428],[47.647279,-122.291547],[47.647279,-122.288813],[47.647279,-122.286079],[47.647435,-122.283346],[47.647825,-122.280925],[47.64884,-122.279831],[47.650089,-122.280144],[47.651182,-122.281471],[47.651963,-122.283346],[47.65251,-122.285533],[47.6529,-122.287798]],
+  stretches: [{"label":"0.0–0.8 km","bearing":29,"length":770,"from":0,"to":3},{"label":"0.8–1.6 km","bearing":124,"length":830,"from":3,"to":7},{"label":"1.6–4.1 km","bearing":90,"length":2520,"from":7,"to":19},{"label":"4.1–5.1 km","bearing":318,"length":950,"from":19,"to":25}],
+  turns: [{"at":[47.649484,-122.280593],"label":"Turn zone"}],
+  hr: {"id": "HR10", "name": "Head of the Lake", "place": "Seattle, USA", "water": "Lake Union / Portage Bay / Montlake Cut / Union Bay", "version": "2026 official course map", "op": "REFERENCE — NOT SURVEYED", "official": 4828, "wording": "3 miles (approximate conversion)", "trace": 5075, "type": "Point to point with buoyed 3-point turn", "flow": "Generally east then northwest", "tidal": "Non-tidal, lock-controlled", "hydro": "Freshwater lakes managed by Chittenden Locks; net canal flow toward Puget Sound, local current may be wind-driven. Montlake Cut constriction and wakes.", "bridges": "University Bridge; Montlake Bridge (cut)", "restrict": "Wide racing arch at University Bridge; north arch for warmup; avoid port buoy line at Pocock; separate warm-up no-passing zones; 3-point turn near Foster Island.", "start": "Northeast Lake Union, College Club dock", "finish": "Union Bay near UW Conibear Shellhouse", "map": "https://www.headofthelake.org/_files/ugd/e389c3_8f40c93dbe824d98bdfd0fa284a2e99e.pdf", "rules": "https://www.headofthelake.org/rules-regulations", "hydroSrc": "https://www.nws.usace.army.mil/Missions/Civil-Works/Locks-and-Dams/Chittenden-Locks/", "checked": "2026-11-29", "quality": "PROVISIONAL — RECHECK", "todo": "Big Turn map reviewed; actual buoy GPS unpublished, approximate turn-track nodes not buoy coordinates."},
+  presets: []
+},
+lat: 47.6488, lon: -122.3009, tz: "America/Los_Angeles", tidal: false,
+obsStation: { metar: ['KBFI', 'KSEA'], nws: 'KBFI', cc: 'US', state2: 'WA' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=47.65;x=-122.30;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "Head of the Trent, Peterborough, Canada", short: "Head of the Trent", icon: flagIcon('ca'), state: "Canada", group: 'head', region: "North America", city: "Peterborough", country: "Canada",
+keywords: "hotr head of the trent peterborough ontario canada otonabee river trent severn canal trent university hr12", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 10, status: 'headrace', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "Head of the Trent: 4.7 km nominal from organiser; updated finish on the Otonabee / Trent-Severn canal at Peterborough, Canada. Point to point; racing direction: northbound; upstream on river portion. Start: Parkhill Road bridge, canal. Finish: Before library turn, Trent University.",
+  source: "Weatherow priority-15 course register v0.1 (HR12), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 4700, kmText: "4.7 km",
+  path: [[44.314272,-78.300339],[44.315037,-78.301168],[44.316632,-78.302254],[44.318802,-78.303147],[44.320716,-78.303786],[44.322694,-78.304169],[44.324928,-78.304232],[44.327161,-78.304105],[44.329394,-78.304041],[44.330862,-78.303275],[44.332393,-78.302062],[44.333797,-78.300786],[44.335456,-78.299445],[44.337115,-78.298041],[44.338838,-78.296828],[44.340688,-78.295742],[44.342603,-78.295168],[44.344581,-78.294977],[44.346559,-78.294721],[44.348537,-78.294274],[44.350515,-78.293636],[44.35211,-78.29287],[44.353706,-78.29204],[44.355365,-78.290827],[44.356768,-78.290061]],
+  stretches: [{"label":"0.0–1.0 km","bearing":342,"length":1000,"from":0,"to":5},{"label":"1.0–1.9 km","bearing":4,"length":920,"from":5,"to":9},{"label":"1.9–3.4 km","bearing":26,"length":1470,"from":9,"to":16},{"label":"3.4–5.0 km","bearing":14,"length":1640,"from":16,"to":24}],
+  hr: {"id": "HR12", "name": "Head of the Trent", "place": "Peterborough, Canada", "water": "Otonabee / Trent-Severn canal", "version": "2026 revised finish map", "op": "REFERENCE — NOT SURVEYED", "official": 4700, "wording": "4.7 km nominal from organiser; updated finish", "trace": 5025, "type": "Point to point", "flow": "Northbound; upstream on river portion", "tidal": "Non-tidal regulated", "hydro": "Trent-Severn controls levels and discharges; river normally southbound, adjacent canal flow may differ; narrow canal passage locally variable.", "bridges": "Parkhill Road; Nassau Mills Road canal crossing; finish before university bridge/turn", "restrict": "Narrow canal zone, restricted overtaking/traffic, follow marshal; right lane on official map; race finish before library bend for 2026.", "start": "Parkhill Road bridge, canal", "finish": "Before library turn, Trent University", "map": "https://www.hotr.ca/course-map/", "rules": "https://www.hotr.ca/rules-safety/", "hydroSrc": "https://www.parks.canada.ca/lhn-nhs/on/trentsevern/info/infonet/niveau-eau-water-levels", "checked": "2026-11-29", "quality": "PROVISIONAL — RECHECK", "todo": "New finish location inferred from 2026 map; nominal distance discrepancy; verify start and timing line."},
+  presets: []
+},
+lat: 44.3356, lon: -78.2985, tz: "America/Toronto", tidal: false,
+obsStation: { metar: ['CYPQ'], cc: 'CA', net: 'CA_ON_ASOS' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=44.34;x=-78.30;z=9;d=2;dl=2;dc=0;"
+},
+{
+name: "Shanghai Head of River, Shanghai, China", short: "Shanghai Head of River", icon: flagIcon('cn'), state: "China", group: 'head', region: "Asia", city: "Shanghai", country: "China",
+keywords: "shanghai head of river regatta shor shanghai river regatta china suzhou creek huangpu hr11", newUntil: HEAD_NEW_UNTIL,
+course: {
+  bearing: 88, status: 'historic', ends: true, winding: true, raceLabel: 'Entire course',
+  description: "Shanghai Head of River Regatta: 4.2 km historic long race on the Suzhou Creek at Shanghai, China. Point to point (historic); racing direction: generally east, towards Huangpu. Start: Puji Road Bridge. Finish: Waibaidu / Garden Bridge. This is the historical long course (2021–2025); it was not raced in 2026.",
+  source: "Weatherow priority-15 course register v0.1 (HR11), checked 2026-11-29: reference points estimated by hand from the organiser's maps and rules and from map imagery. Not surveyed; start, finish, turn and buoy positions are not confirmed.",
+  length: 4200, kmText: "4.2 km",
+  path: [[31.243499,121.447977],[31.242454,121.449255],[31.241235,121.450301],[31.240248,121.451346],[31.239842,121.45245],[31.240422,121.453786],[31.241932,121.455123],[31.242745,121.456459],[31.243035,121.457912],[31.242919,121.459306],[31.242222,121.461107],[31.241525,121.462617],[31.241061,121.463895],[31.241177,121.465232],[31.241816,121.466568],[31.242745,121.468078],[31.243267,121.469763],[31.243151,121.47139],[31.242687,121.473017],[31.242222,121.474469],[31.242396,121.475747],[31.243267,121.477142],[31.244602,121.478362],[31.245531,121.479698],[31.246054,121.48115],[31.245996,121.482661],[31.245415,121.484113],[31.244834,121.485624]],
+  stretches: [{"label":"0.0–0.6 km","bearing":134,"length":600,"from":0,"to":4},{"label":"0.6–1.1 km","bearing":50,"length":510,"from":4,"to":7},{"label":"1.1–2.0 km","bearing":102,"length":890,"from":7,"to":13},{"label":"2.0–2.5 km","bearing":62,"length":490,"from":13,"to":16},{"label":"2.5–3.1 km","bearing":100,"length":590,"from":16,"to":20},{"label":"3.1–3.7 km","bearing":52,"length":670,"from":20,"to":24},{"label":"3.7–4.2 km","bearing":108,"length":450,"from":24,"to":27}],
+  hr: {"id": "HR11", "name": "Shanghai Head of River Regatta", "place": "Shanghai, China", "water": "Suzhou Creek", "version": "Historical long course, 2021–2025; suspended 2026", "op": "HISTORICAL / SUSPENDED", "official": 4200, "wording": "4.2 km historic long race", "trace": 4195, "type": "Point to point (historic)", "flow": "Generally east, towards Huangpu", "tidal": "Tidal-influenced / gate-managed; verify", "hydro": "Lower Suzhou Creek connected to tidal Huangpu; gate/river operations and tidal phase alter current. Course-specific flow measurements not located.", "bridges": "Reported multiple bridge crossings incl. Puji Road and Waibaidu; individual spans not all verified", "restrict": "Urban narrow channel, bends, bridge openings and restricted commercial/public traffic; long course not active in 2026.", "start": "Puji Road Bridge", "finish": "Waibaidu / Garden Bridge", "map": "https://www.meet-in-shanghai.net/en/news/suzhou-creek-river-regatta-was-simply-oarsome-173367/", "rules": "https://www.citynewsservice.cn/articles/cns/city-news/general/4kbbezgk", "hydroSrc": null, "checked": "2026-11-29", "quality": "PROVISIONAL — RECHECK", "todo": "No official georeferenced map located; endpoint matching approximate; historical geometry only; not 2026 race.", "historical": true},
+  presets: []
+},
+lat: 31.2428, lon: 121.4662, tz: "Asia/Shanghai", tidal: false, tideMsg: "Lower Suzhou Creek is influenced by the tidal Huangpu and by gates, but Weatherow has no tide source for it, so no tide times are shown.",
+obsStation: { metar: ['ZSSS'], cc: 'CN' },
+blitz: "https://www.lightningmaps.org/?lang=en#m=oss;t=3;s=0;o=0;b=;ts=0;y=31.24;x=121.47;z=9;d=2;dl=2;dc=0;"
 }
 ];
 
@@ -2148,8 +2438,111 @@ if (speed < wk(2)) return { comps: { rel: null, speed, head: 0, cross: 0 }, cls:
 const comps = components(windFrom, speed, heading);
 return comps ? { comps, cls: classify(comps) } : null;
 }
-return { components, classify, analyse, norm, isNum };
+// A head race: the same sums on every mapped segment [[direction of travel, metres]…], averaged by distance.
+// head = the net head (+) or tail (−) wind along the course; cross = the average crosswind, signed by the side it mostly comes from.
+// agg.share = the share of the distance in head, cross and tail wind; agg.kind is the one covering 60% or more, else 'mixed'.
+function analyseSegs(windFrom, speed, segs) {
+if (!isNum(speed) || !Array.isArray(segs) || !segs.length) return null;
+if (speed < wk(2)) return { comps: { rel: null, speed, head: 0, cross: 0, agg: { share: { head: 0, tail: 0, cross: 0 }, kind: 'calm', side: 'both', text: 'Calm', n: segs.length } }, cls: classify({ speed }) };
+if (!isNum(windFrom)) return null;
+const total = segs.reduce((a, s) => a + s[1], 0) || 1, share = { head: 0, tail: 0, cross: 0 };
+let head = 0, crossS = 0, crossA = 0;
+for (const [b, len] of segs) { const c = components(windFrom, speed, b); head += c.head * len; crossS += c.cross * len; crossA += Math.abs(c.cross) * len; share[classify(c).kind] += len / total; }
+head /= total; crossS /= total; crossA /= total;
+const side = Math.abs(crossS) < crossA * 0.35 ? 'both' : crossS > 0 ? 'right' : 'left';
+const top = ['head', 'tail', 'cross'].sort((x, y) => share[y] - share[x]), word = { head: 'headwind', tail: 'tailwind', cross: 'crosswind' };
+const kind = share[top[0]] >= 0.6 ? top[0] : 'mixed', pct = k => Math.round(share[k] * 100), cap = t => t[0].toUpperCase() + t.slice(1);
+const text = kind === 'mixed' ? `Mixed: ${word[top[0]]} ${pct(top[0])}%, ${word[top[1]]} ${pct(top[1])}%` : share[kind] >= 0.9 ? cap(word[kind]) : `Mostly ${word[kind]}`;
+const cross = (side === 'left' ? -1 : 1) * crossA;
+return { comps: { rel: norm(Math.atan2(cross, head) * 180 / Math.PI), speed, head, cross, agg: { share, kind, side, text, n: segs.length } },
+cls: { kind, label: text, plain: kind === 'mixed' ? 'Mixed wind' : cap(word[kind]), short: { head: 'Head', tail: 'Tail', cross: 'Cross', mixed: 'Mixed' }[kind] } };
+}
+return { components, classify, analyse, analyseSegs, norm, isNum };
 })();
+// ── HEAD RACES ── long, winding courses (group: 'head', in the Head Races tab). A course is a chain of mapped segments
+// (course.path). Wind is worked out on every segment in racing order, then averaged by distance: for the whole course,
+// one leg of an out-and-back course, or one section (course.stretches). Extra course fields: legs [[leg, from, to]…] with
+// leg 'O' out, 'T' the turn (left out of the wind figures), 'R' return; turns [{ at, label }]; kmText; hr {…} the register entry.
+const isHead = loc => !!(loc && loc.group === 'head' && loc.course && loc.course.hr);
+function hrBearing(a, c) { // direction of travel from one point to the next, degrees true
+const r = Math.PI / 180, dl = (c[1] - a[1]) * r;
+return RowingWind.norm(Math.atan2(Math.sin(dl) * Math.cos(c[0] * r), Math.cos(a[0] * r) * Math.sin(c[0] * r) - Math.sin(a[0] * r) * Math.cos(c[0] * r) * Math.cos(dl)) / r);
+}
+// Every mapped segment: b = direction of travel, len = metres, leg = '' | 'O' | 'T' | 'R'
+function hrSegs(course) {
+if (course._segs) return course._segs;
+const p = course.path, out = [];
+for (let i = 0; i + 1 < p.length; i++) {
+const leg = (course.legs || []).find(l => i >= l[1] && i < l[2]);
+out.push({ b: hrBearing(p[i], p[i + 1]), len: kmBetween(p[i][0], p[i][1], p[i + 1][0], p[i + 1][1]) * 1000, leg: leg ? leg[0] : '' });
+}
+return (course._segs = out);
+}
+const hrSecSegs = (course, st, rev) => hrSegs(course).slice(st.from, st.to).filter(s => s.leg !== 'T').map(s => [RowingWind.norm(s.b + (rev ? 180 : 0)), s.len]);
+// What the wind is analysed against on a head race: { bearing (for the dial), label, segs [[bearing, metres]…], scope }
+function hrHeading(loc, ch) {
+const course = loc.course, all = hrSegs(course), N = RowingWind.norm;
+const list = (from, to, rev) => all.slice(from, to).filter(s => s.leg !== 'T').map(s => [N(s.b + (rev ? 180 : 0)), s.len]);
+if (ch.mode === 'leg') { const L = (course.legs || []).find(l => l[0] === ch.label && l[0] !== 'T');
+if (L) return { bearing: hrBearing(course.path[L[1]], course.path[L[2]]), label: L[0] === 'R' ? 'Return leg' : 'Outbound leg', segs: list(L[1], L[2]), scope: L[0] }; }
+if (ch.mode === 'preset') { const i = (course.stretches || []).findIndex(s => s.label === ch.label);
+if (i >= 0) { const st = course.stretches[i]; return { bearing: N(st.bearing + (ch.rev ? 180 : 0)), label: `Section ${i + 1} · ${st.label}`, segs: hrSecSegs(course, st, ch.rev), scope: 'section' }; } }
+if (ch.mode === 'reverse') return { bearing: N(course.bearing + 180), label: 'Entire course, reversed', segs: list(0, all.length, true), scope: 'all' };
+return { bearing: course.bearing, label: 'Entire course', segs: list(0, all.length), scope: 'all' };
+}
+// Wind against the crew's heading: one direction, or on a head race every segment in scope averaged by distance
+const rwA = (dir, speed, hd) => !hd ? null : hd.segs ? RowingWind.analyseSegs(dir, speed, hd.segs) : RowingWind.analyse(dir, speed, hd.bearing);
+// Head races: how the wind on the dial falls along the course — the share of the distance in head, cross and tail wind,
+// and the sections that get the most of each. These describe the wind's direction only, never whether it is safe to row.
+function hrExposureHTML(loc, hd, a, wind, rev) {
+if (!a || !a.comps.agg || !hd || hd.scope === 'section') return '';
+const course = loc.course, g = a.comps.agg, pct = k => Math.round(g.share[k] * 100);
+if (g.kind === 'calm') return '';
+const secs = (course.stretches || []).map((st, i) => ({ st, i })).filter(({ st }) => hd.scope === 'all' || st.leg === hd.scope)
+.map(x => ({ ...x, r: RowingWind.analyseSegs(wind.dir, wind.speed, hrSecSegs(course, x.st, rev)) })).filter(x => x.r);
+const best = f => secs.reduce((m, x) => (!m || f(x) > f(m) ? x : m), null);
+const hw = best(x => x.r.comps.head), xw = best(x => Math.abs(x.r.comps.cross)), tw = best(x => -x.r.comps.head);
+const name = x => `Section ${x.i + 1} · ${x.st.label}`;
+const line = (t, v) => `<div class="rw-row"><span>${t}</span><span>${v}</span></div>`;
+return `<div class="rw-sub">Course Exposure <span class="rw-legend">${esc(hd.label)} · share of distance</span></div>
+<div class="rw-expo" role="img" aria-label="Headwind on ${pct('head')} percent of the distance, crosswind on ${pct('cross')} percent, tailwind on ${pct('tail')} percent">${['head', 'cross', 'tail'].map(k => g.share[k] > 0.005 ? `<i class="rw-kb-${k}" style="flex:${g.share[k].toFixed(3)} 1 0"></i>` : '').join('')}</div>
+<div class="rw-expo-key"><span class="rw-k-head">Headwind ${pct('head')}%</span><span class="rw-k-cross">Crosswind ${pct('cross')}%</span><span class="rw-k-tail">Tailwind ${pct('tail')}%</span></div>
+${secs.length > 1 ? line('Strongest headwind', hw && hw.r.comps.head >= 0.5 ? `${name(hw)} · ${Math.round(hw.r.comps.head)} ${WU()}` : 'No section has a headwind') +
+(xw && Math.abs(xw.r.comps.cross) >= 0.5 ? line('Strongest crosswind', `${name(xw)} · ${Math.round(Math.abs(xw.r.comps.cross))} ${WU()}${xw.r.comps.agg.side === 'both' ? '' : ` from ${xw.r.comps.cross > 0 ? 'right' : 'left'}`}`) : '') +
+(tw && tw.r.comps.head <= -0.5 ? line('Strongest tailwind', `${name(tw)} · ${Math.round(-tw.r.comps.head)} ${WU()}`) : '') : ''}`;
+}
+// Head races: what "About This Course" shows — the register entry, with its sources and what is still unverified
+function hrAboutHTML(loc) {
+const c = loc.course, h = c.hr, trace = hrSegs(c).reduce((a, s) => a + s.len, 0), delta = (trace / h.official - 1) * 100;
+const m = n => Math.round(n).toLocaleString('en-AU') + ' m';
+const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t} ↗</a>` : '';
+const row = (t, v) => v ? `<div><dt>${t}</dt><dd>${v}</dd></div>` : '';
+const links = [link(h.map, 'Official course map'), link(h.rules, 'Rules and status'), link(h.hydroSrc, 'River levels and flow')].filter(Boolean).join(' · ');
+let checked = h.checked; try { checked = new Date(h.checked + 'T12:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' }); } catch {}
+return `<p>${esc(c.description || '')}</p>
+<dl class="hr-about">
+${row('Race', `${esc(h.name)} · ${esc(h.place)}`)}
+${row('Course', `${esc(h.id)} · ${esc(h.version)}${h.historical ? ' · <strong>historical course, not raced in 2026</strong>' : ''}`)}
+${row('Official distance', `${m(h.official)} (${esc(h.wording)})`)}
+${row('GPS trace distance', `${m(trace)} over ${c.path.length} map points: ${Math.abs(delta) < 0.05 ? 'the same as' : `${Math.abs(delta).toFixed(1)}% ${delta > 0 ? 'longer' : 'shorter'} than`} the official distance${Math.abs(delta) > 5 ? '. More than 5% apart, so the line needs re-checking' : ''}`)}
+${row('Start', esc(h.start))}
+${row('Finish', esc(h.finish))}
+${row('Racing direction', `${esc(h.type)} · ${esc(h.flow)}`)}
+${row('River current', `${esc(h.hydro)} No current speed is shown here: none is published for the course.`)}
+${row('Tidal influence', esc(h.tidal) + (loc.tideMsg ? '. ' + esc(loc.tideMsg) : ''))}
+${row('Bridges', esc(h.bridges))}
+${row('Restrictions', esc(h.restrict))}
+${row('Sources', links)}
+${row('Sources checked', `${esc(checked)} (online sources and map imagery, not a survey)`)}
+${row('Geometry confidence', /RECHECK/.test(h.quality) ? 'Provisional, flagged for re-checking' : 'Provisional')}
+${row('Still to verify', esc(h.todo))}
+</dl>
+<p><strong>Provisional course.</strong> The line is an approximate race corridor estimated from maps. It is not surveyed, buoy and timing-line positions are not confirmed, and the map is not a navigational aid. Follow the organiser's course map, rules and marshals.</p>
+<p>Wind figures are worked out on each mapped segment in racing order and averaged by distance. A segment counts as headwind or tailwind when the wind is within 70° of dead ahead or dead astern, otherwise as crosswind.</p>
+${c.source ? `<p><strong>Source:</strong> ${esc(c.source)}</p>` : ''}`;
+}
+
+
 
 // ── CREW HEADING (race direction, reverse, or manual) — saved per venue ───
 const COMPASS_LONG = ['North','North-northeast','Northeast','East-northeast','East','East-southeast','Southeast','South-southeast',
@@ -2160,6 +2553,8 @@ const COURSE_STATUS = {
 verified: { chip: 'ok', text: '✓ Verified bearing' },
 approximate: { chip: 'warn', text: '≈ Approximate bearing' },
 provisional: { chip: 'warn', text: '? Provisional — check the direction' },
+headrace: { chip: 'none', text: 'Provisional course' },
+historic: { chip: 'none', text: 'Historical course · provisional' },
 unknown: { chip: 'none', text: '? Course bearing unknown' },
 none: { chip: 'none', text: 'No fixed course' }
 };
@@ -2171,6 +2566,7 @@ return { mode: RowingWind.isNum(loc.course?.bearing) ? 'race' : 'none' };
 // The heading wind is analysed against, or null when none is set (no misleading labels)
 function effectiveHeading(loc) {
 const ch = getHeadingChoice(loc), b = loc.course?.bearing, has = RowingWind.isNum(b);
+if (isHead(loc) && ch.mode !== 'custom') return hrHeading(loc, ch); // a head race: the whole course, a leg or a section, segment by segment
 if (ch.mode === 'race' && has) return { bearing: b, label: loc.course.raceLabel || 'Racing direction (start → finish)' };
 if (ch.mode === 'reverse' && has) return { bearing: RowingWind.norm(b + 180), label: loc.course.reverseLabel || 'Reverse (finish → start)' };
 if ((ch.mode === 'custom' || ch.mode === 'preset') && RowingWind.isNum(ch.bearing))
@@ -2248,6 +2644,9 @@ return (loc.course && loc.course.mid) || [loc.lat, loc.lon];
 //   '-f' the full-screen view        '-b' the crew briefing page (no controls, always north-up)
 let cmUp = store.get('cmUp', '') === '1';          // course-up: the map is turned so the course runs up the screen
 let cmLabels = store.get('cmLabels', '1') !== '0'; // Start / Finish tags, wind and scale shown
+let cmWind = store.get('cmWind', '') === '1';      // head races: the line coloured by head, cross and tail wind
+const CM_WIND = { head: '#f77f00', cross: '#0096c7', tail: '#1fa37a', calm: '#8a97a8' }, CM_RETURN = '#9d4edd';
+function cmToggleWind() { cmWind = !cmWind; store.set('cmWind', cmWind ? '1' : '0'); cmRedraw(); }
 const cmSt = sfx => sfx ? (cmStates[sfx] = cmStates[sfx] || { key: '', zoomAdj: 0, loc: null }) : cmState;
 const cmShell = sfx => `<div class="cm-map${sfx === '-f' ? ' cm-map-full' : ''}" id="cm-map${sfx}">
 <div class="cm-layer" id="cm-layer${sfx}"><div class="cm-tiles" id="cm-tiles${sfx}"></div><svg id="cm-svg${sfx}" aria-hidden="true"></svg></div>
@@ -2258,7 +2657,8 @@ const cmShell = sfx => `<div class="cm-map${sfx === '-f' ? ' cm-map-full' : ''}"
 <button type="button" id="cm-home${sfx}" onclick="cmHome('${sfx}')" aria-label="Back to the whole course" hidden>◎</button>
 <button type="button" id="cm-in${sfx}" onclick="cmZoom(1,'${sfx}')" aria-label="Zoom in">+</button><button type="button" id="cm-out${sfx}" onclick="cmZoom(-1,'${sfx}')" aria-label="Zoom out">−</button></div>
 <div class="cm-hint" id="cm-hint${sfx}" hidden>Use two fingers to move the map</div>
-<div class="cm-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div></div>`;
+<div class="cm-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div></div>
+<div class="cm-legend" id="cm-legend${sfx}" hidden></div>`;
 const cmCopies = () => ['', '-w', '-f'].filter(s => document.getElementById('cm-map' + s));
 const cmRedraw = () => cmCopies().forEach(s => { try { renderCourseMap(s); } catch (e) { console.warn('course map', e); } });
 function cmZoom(d, sfx = '') { const st = cmSt(sfx); st.zoomAdj = Math.max(-3, Math.min(3, st.zoomAdj + d)); renderCourseMap(sfx); }
@@ -2346,7 +2746,7 @@ if (full) { // as tall as the screen allows, leaving room for the stretch table 
 H = Math.round(Math.max(300, innerHeight * (sts.length > 1 ? 0.52 : 0.72)));
 while (z > 3 && (spanX / mppAt(z) > 0.8 * W || spanY / mppAt(z) > 0.76 * H)) z--;
 } else if (path || theta) { // zoom to fit the width, then make the map as tall as the course needs
-const maxH = sfx === '-w' ? 560 : 480;
+const maxH = sfx === '-w' ? 560 : course.hr ? 540 : 480; // a head race is long: let a north–south one use more of the screen
 while (z > 3 && (spanX / mppAt(z) > 0.76 * W || spanY / mppAt(z) > 0.72 * maxH)) z--;
 H = Math.round(Math.min(maxH, Math.max(sfx === '-w' ? 320 : 260, spanY / mppAt(z) / 0.72)));
 } else {
@@ -2403,20 +2803,34 @@ return false;
 const onMap = (x0, y0, w) => x0 >= 4 && x0 + w <= W - 4 && y0 >= 4 && y0 + 16 <= H - 4 &&
 !(y0 < 44 && x0 < 150) && !(y0 < 48 && x0 + w > W - 46) && !(x0 + w > W - 50 && y0 + 16 > H - 190) && !(y0 + 16 > H - 34 && x0 < 120); // wind, north, buttons, scale
 // Try spots around a point in turn: [dx, dy] steps from it, the label centred on each
+const used = []; // [x, y, w, h] of the labels and dots already on the map: nothing is placed over them
+const clear = (x0, y0, w, h = 16) => !used.some(u => x0 < u[0] + u[2] + 2 && x0 + w + 2 > u[0] && y0 < u[1] + u[3] + 2 && y0 + h + 2 > u[1]);
 const place = (x, y, text, steps) => {
 const w = pw(text);
-for (const [dx, dy] of steps) { const cx = x + dx, cy = y + dy; if (onMap(cx - w / 2, cy - 8, w) && offLine(cx - w / 2, cy - 8, w)) return pill(cx, cy, text); }
+for (const [dx, dy] of steps) { const cx = x + dx, cy = y + dy; if (onMap(cx - w / 2, cy - 8, w) && offLine(cx - w / 2, cy - 8, w) && clear(cx - w / 2, cy - 8, w)) { used.push([cx - w / 2, cy - 8, w, 16]); return pill(cx, cy, text); } }
 return '';
 };
+// A lighter tag (plain text with a white edge), for the kilometre marks
+const tag = (x, y, text, steps) => {
+const w = text.length * 5.3 + 4;
+for (const [dx, dy] of steps) { const cx = x + dx, cy = y + dy; if (onMap(cx - w / 2, cy - 8, w) && offLine(cx - w / 2, cy - 7, w) && clear(cx - w / 2, cy - 7, w, 13)) { used.push([cx - w / 2, cy - 7, w, 13]);
+return `<text x="${cx.toFixed(1)}" y="${(cy + 3.4).toFixed(1)}" text-anchor="middle" font-family="Barlow, sans-serif" font-size="9.5" font-weight="700" fill="${ink}" stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round">${esc(text)}</text>`; } }
+return '';
+};
+// Wind for the map: the live reading if there is one, otherwise the forecast for now
+const wNow = (rwState.loc === loc && rwState.live && RowingWind.isNum(rwState.live.speed)) ? rwState.live : (rwState.loc === loc ? rwState.fc : null);
+let windOn = false;
 const endLab = (x, y, dx, dy, text) => { const w = pw(text) / 2 + 12; // beyond the end, then to either side, then further out
-return place(x, y, text, [[dx * 24, dy * 24], [-dy * w, dx * 20], [dy * w, -dx * 20], [dx * 40, dy * 40], [-dy * (w + 14), dx * 34], [dy * (w + 14), -dx * 34], [0, -22], [0, 22]]); };
+return place(x, y, text, [[dx * 24, dy * 24], [-dy * w, dx * 20], [dy * w, -dx * 20], [dx * 40, dy * 40], [-dy * (w + 14), dx * 34], [dy * (w + 14), -dx * 34], [0, -22], [0, 22],
+[-dx * 30 - dy * w, -dy * 30 + dx * 22], [-dx * 30 + dy * w, -dy * 30 - dx * 22], [0, -36], [0, 36], [-dx * 56 - dy * w, -dy * 56 + dx * 24], [-dx * 56 + dy * w, -dy * 56 - dx * 24]]); }; // …and, when the end is against the edge, back beside the line
 const markLab = (x, y, text) => { const w = pw(text) / 2 + 12; return place(x, y, text, [[w, 0], [-w, 0], [0, -20], [0, 20], [w, -18], [-w, -18], [w, 18], [-w, 18]]); };
 if (path) {
 // A bent course: the line follows the path; numbered dots mark the stretches listed under "Wind By Stretch"
+const hr = course.hr ? hrSegs(course) : null; // a head race: legs, wind colours, direction arrows, kilometre marks and turn zones
 const cum = [0], met = [0];
 for (let i = 1; i < P.length; i++) {
 cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
-met.push(met[i - 1] + Math.hypot((path[i][0] - path[i - 1][0]) * 111320, (path[i][1] - path[i - 1][1]) * 111320 * Math.cos(mlat * Math.PI / 180)));
+met.push(met[i - 1] + (hr ? hr[i - 1].len : Math.hypot((path[i][0] - path[i - 1][0]) * 111320, (path[i][1] - path[i - 1][1]) * 111320 * Math.cos(mlat * Math.PI / 180))));
 }
 const total = cum[cum.length - 1] || 1, pathM = met[met.length - 1] || 1;
 const at = d => { // the point, and the direction of travel, this far along the line (screen pixels)
@@ -2425,12 +2839,37 @@ const seg = cum[i] - cum[i - 1] || 1, f = Math.max(0, Math.min(1, (d - cum[i - 1
 return { x: P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f, y: P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f, ux: (P[i][0] - P[i - 1][0]) / seg, uy: (P[i][1] - P[i - 1][1]) / seg };
 };
 const d = pts => pts.map((q, i) => `${i ? 'L' : 'M'}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(' ');
-g += `<path d="${d(P)}" fill="none" stroke="${ink}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="${d(P)}" fill="none" stroke="${line}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
 const chosen = getHeadingChoice(loc);
 const selI = chosen.mode === 'preset' ? sts.findIndex(s => s.label === chosen.label) : -1;
+const kms = [];
+if (hr) {
+const selLeg = chosen.mode === 'leg' ? (course.legs || []).find(l => l[0] === chosen.label) : null;
+const halo = selI >= 0 ? [sts[selI].from, sts[selI].to] : selLeg ? [selLeg[1], selLeg[2]] : null; // the section or leg on the dial: a blue edge
+if (halo) g += `<path d="${d(P.slice(halo[0], halo[1] + 1))}" fill="none" stroke="#0077b6" stroke-opacity=".85" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>`;
+const twin = !!course.legs; // out and back: the legs are drawn side by side, each a little to its own right, so both show where the lanes are close
+g += `<path d="${d(P)}" fill="none" stroke="${ink}" stroke-width="${twin ? 11 : 8}" stroke-linecap="round" stroke-linejoin="round"/>`;
+windOn = cmWind && !!wNow && RowingWind.isNum(wNow.speed);
+const back = chosen.mode === 'reverse' || !!chosen.rev, still = windOn && (wNow.speed < wk(2) || !RowingWind.isNum(wNow.dir));
+hr.forEach((sg, i) => { // each mapped segment: its leg's colour, or the wind on it
+const col = sg.leg === 'T' ? '#fff' : windOn ? CM_WIND[still ? 'calm' : RowingWind.classify(RowingWind.components(wNow.dir, wNow.speed, sg.b + (back ? 180 : 0))).kind] : sg.leg === 'R' ? CM_RETURN : line;
+const dx = P[i + 1][0] - P[i][0], dy = P[i + 1][1] - P[i][1], len = Math.hypot(dx, dy) || 1, o = twin && sg.leg !== 'T' ? 2.4 : 0, ox2 = -dy / len * o, oy2 = dx / len * o;
+g += `<line x1="${(P[i][0] + ox2).toFixed(1)}" y1="${(P[i][1] + oy2).toFixed(1)}" x2="${(P[i + 1][0] + ox2).toFixed(1)}" y2="${(P[i + 1][1] + oy2).toFixed(1)}" stroke="${col}" stroke-width="${twin ? 3.8 : 4.5}" stroke-linecap="round"${sg.leg === 'T' ? ' stroke-dasharray="1 7"' : ''}/>`;
+});
+const gap = Math.max(64, total / 40); // small arrows along the line: the direction of racing
+for (let q = gap * 0.55; q < total - 26; q += gap) { const t = at(q);
+g += `<path d="M${(t.x + t.ux * 6).toFixed(1)} ${(t.y + t.uy * 6).toFixed(1)} L${(t.x - t.ux * 4 - t.uy * 5).toFixed(1)} ${(t.y - t.uy * 4 + t.ux * 5).toFixed(1)} L${(t.x - t.ux * 1.5).toFixed(1)} ${(t.y - t.uy * 1.5).toFixed(1)} L${(t.x - t.ux * 4 + t.uy * 5).toFixed(1)} ${(t.y - t.uy * 4 - t.ux * 5).toFixed(1)}Z" fill="#fff" stroke="${ink}" stroke-width="1.1" stroke-linejoin="round"/>`; }
+for (let k = 1; k * 1000 < pathM - 120; k++) { // a mark every kilometre, measured along the course
+let i = 1; while (i < met.length - 1 && met[i] < k * 1000) i++;
+const t = at(cum[i - 1] + (cum[i] - cum[i - 1]) * (k * 1000 - met[i - 1]) / ((met[i] - met[i - 1]) || 1)); kms.push({ k, t });
+const ln = wd => `<line x1="${(t.x - t.uy * 8).toFixed(1)}" y1="${(t.y + t.ux * 8).toFixed(1)}" x2="${(t.x + t.uy * 8).toFixed(1)}" y2="${(t.y - t.ux * 8).toFixed(1)}" stroke="${wd > 3 ? '#fff' : ink}" stroke-width="${wd}" stroke-linecap="round"/>`;
+g += ln(5.5) + ln(2.5);
+}
+} else {
+g += `<path d="${d(P)}" fill="none" stroke="${ink}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="${d(P)}" fill="none" stroke="${line}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
 if (selI >= 0) g += `<path d="${d(P.slice(sts[selI].from, sts[selI].to + 1))}" fill="none" stroke="#0077b6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`; // the stretch on the dial
-if (pathM <= 2600) for (let m = 500; m < pathM - 150; m += 500) { // 500 m marks on the shorter courses
+}
+if (!hr && pathM <= 2600) for (let m = 500; m < pathM - 150; m += 500) { // 500 m marks on the shorter courses
 const t = at(total * m / pathM);
 g += `<line x1="${(t.x - t.uy * 7).toFixed(1)}" y1="${(t.y + t.ux * 7).toFixed(1)}" x2="${(t.x + t.uy * 7).toFixed(1)}" y2="${(t.y - t.ux * 7).toFixed(1)}" stroke="${ink}" stroke-width="2.5"/>`;
 }
@@ -2438,16 +2877,34 @@ const a0 = at(0), a1 = at(total);
 g += head(a1.x, a1.y, a1.ux, a1.uy);
 if (twoWay) g += head(a0.x, a0.y, -a0.ux, -a0.uy);
 else g += `<circle cx="${a0.x.toFixed(1)}" cy="${a0.y.toFixed(1)}" r="6" fill="#fff" stroke="${ink}" stroke-width="2"/>`;
+used.push([a0.x - 8, a0.y - 8, 16, 16], [a1.x - 10, a1.y - 10, 20, 20]);
+const endTags = () => cmLabels && !twoWay ? endLab(a0.x, a0.y, -a0.ux, -a0.uy, 'Start') + endLab(a1.x, a1.y, a1.ux, a1.uy, 'Finish') : '';
+const endFirst = hr ? endTags() : null; // on a head race Start and Finish get first choice of the space; the section numbers fit round them
 if (sts.length > 1) sts.forEach((s, i) => {
-const t = at((cum[s.from] + cum[s.to]) / 2), on = i === selI;
-g += `<circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="8.5" fill="${on ? '#0077b6' : '#fff'}" stroke="${ink}" stroke-width="1.5"/>
-<text x="${t.x.toFixed(1)}" y="${(t.y + 3.6).toFixed(1)}" text-anchor="middle" font-family="Barlow, sans-serif" font-size="10.5" font-weight="700" fill="${on ? '#fff' : ink}">${i + 1}</text>`;
+const t = at((cum[s.from] + cum[s.to]) / 2), on = i === selI, r = hr ? 7.5 : 8.5;
+let x = t.x, y = t.y;
+if (hr) { // many short sections: a number that would sit on another moves just off the line, to whichever side is free
+const spot = [0, 15, -15, 26, -26, 37, -37].map(o => [t.x - t.uy * o, t.y + t.ux * o]).find(q => clear(q[0] - r, q[1] - r, 2 * r, 2 * r) && q[0] > r + 3 && q[0] < W - r - 3 && q[1] > r + 3 && q[1] < H - r - 3);
+if (!spot) return;
+[x, y] = spot;
+}
+used.push([x - r - 1, y - r - 1, 2 * r + 2, 2 * r + 2]);
+g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${on ? '#0077b6' : '#fff'}" stroke="${ink}" stroke-width="1.5"/>
+<text x="${x.toFixed(1)}" y="${(y + (hr ? 3.3 : 3.6)).toFixed(1)}" text-anchor="middle" font-family="Barlow, sans-serif" font-size="${hr ? 9.5 : 10.5}" font-weight="700" fill="${on ? '#fff' : ink}">${i + 1}</text>`;
 });
-if (cmLabels && !twoWay) g += endLab(a0.x, a0.y, -a0.ux, -a0.uy, 'Start') + endLab(a1.x, a1.y, a1.ux, a1.uy, 'Finish');
+g += endFirst === null ? endTags() : endFirst;
 (course.marks || []).forEach(mk => { // named points, e.g. a second start
 const q = RowingWind.isNum(mk.i) && P[mk.i] ? { x: P[mk.i][0], y: P[mk.i][1] } : at(total * Math.min(1, (mk.at || 0) / pathM));
 g += `<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="5" fill="#fff" stroke="${ink}" stroke-width="2"/>` + (cmLabels ? markLab(q.x, q.y, mk.label) : '');
 });
+if (hr) {
+(course.turns || []).forEach(tz => { // where the course turns round: an area, not a buoy position
+const [x, y] = px(tz.at[0], tz.at[1]), w2 = pw(tz.label) / 2 + 20;
+g += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="none" stroke="#fff" stroke-width="3.6"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" fill="none" stroke="${ink}" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+if (cmLabels) g += place(x, y, tz.label, [[w2, 0], [-w2, 0], [0, -28], [0, 28], [w2, -22], [-w2, -22], [w2, 22], [-w2, 22]]);
+});
+if (cmLabels) kms.forEach(({ k, t }) => { g += tag(t.x, t.y, k + ' km', [15, 24, 34].flatMap(o => [[-t.uy * o, t.ux * o], [t.uy * o, -t.ux * o]])); });
+}
 } else if (hasLine) {
 const [sx, sy] = P[0], [fx, fy] = P[1];
 const L = Math.hypot(fx - sx, fy - sy) || 1, ux = (fx - sx) / L, uy = (fy - sy) / L; // unit vector start → finish
@@ -2474,7 +2931,7 @@ else hud += `<g transform="translate(${W - 24} 28)"><circle r="16" fill="#fff" s
 if ($c('cm-lab')) { $c('cm-lab').classList.toggle('off', !cmLabels); $c('cm-lab').setAttribute('aria-label', cmLabels ? 'Hide the labels on the map' : 'Show the labels on the map'); $c('cm-lab').setAttribute('aria-pressed', String(cmLabels)); }
 if (cmLabels) {
 // Wind (top-left): live reading if there is one, otherwise the forecast for now
-const w = (rwState.loc === loc && rwState.live && RowingWind.isNum(rwState.live.speed)) ? rwState.live : (rwState.loc === loc ? rwState.fc : null);
+const w = wNow;
 if (w && RowingWind.isNum(w.speed)) {
 const calm = w.speed < wk(2) || !RowingWind.isNum(w.dir);
 const text = calm ? 'Wind calm' : `${w.dirTxt || deg2comp(w.dir)} ${Math.round(w.speed)} ${WU()}`;
@@ -2496,7 +2953,19 @@ svg.innerHTML = hudEl ? g : g + hud; // the briefing copy has one layer for ever
 if (hudEl) { hudEl.setAttribute('viewBox', `0 0 ${W} ${H}`); hudEl.innerHTML = hud; }
 
 const lenTxt = len >= 1000 ? (len / 1000).toLocaleString('en-AU') + ' km' : len + ' m';
+// Head races: what the colours mean, and the switch for colouring the line by wind
+const lg = $c('cm-legend');
+if (lg) {
+lg.hidden = !course.hr;
+if (course.hr) { const sw = (c, t) => `<span class="cm-lg"><i style="background:${c}"></i>${t}</span>`;
+lg.innerHTML = (windOn ? sw(CM_WIND.head, 'Headwind') + sw(CM_WIND.cross, 'Crosswind') + sw(CM_WIND.tail, 'Tailwind') + (wNow.speed < wk(2) ? sw(CM_WIND.calm, 'Calm') : '')
+: course.legs ? sw(line, 'Outbound') + sw(CM_RETURN, 'Return') : sw(line, 'Racing line')) +
+(course.turns ? '<span class="cm-lg"><b></b>Turn zone</span>' : '') + '<span class="cm-lg"><b class="km"></b>Each km</span>' +
+(cmWind && !windOn ? '<span class="cm-lg">No wind reading yet</span>' : '') +
+`<button type="button" class="cm-lg-btn" aria-pressed="${cmWind}" onclick="cmToggleWind()">Colour by wind: ${cmWind ? 'On' : 'Off'}</button>`; }
+}
 if ($c('cm-note')) $c('cm-note').textContent = (!hasLine ? 'No fixed course direction set for this venue.'
+: course.hr ? `${course.kmText} head race${course.hr.historical ? ' (historical course, not raced in 2026)' : ''}${sts.length > 1 ? ` in ${sts.length} sections: the numbers match Wind By Section` : ''}. Small arrows show the direction of racing${windOn ? '; colours show the wind on each part, for the wind shown on the map' : ''}. Provisional line estimated from maps: not surveyed, not for navigation.`
 : path ? `${lenTxt} course with ${sts.length > 1 ? sts.length + ' stretches (the numbers match Wind By Stretch)' : 'a bend'}. Overall line ${deg3(course.bearing)}, start to finish.${course.status === 'approximate' ? ' The line is traced from a map, so its position is approximate.' : ''}${course.mapNote ? ' ' + course.mapNote : ''}`
 : `${lenTxt} course on ${deg3(course.bearing)}${twoWay ? ', rowed both ways' : ', arrow = ' + (course.reverseLabel && course.raceLabel ? course.raceLabel : 'racing direction')}.${course.midApprox ? ' The line\'s position here is an estimate.' : ''}${course.mapNote ? ' ' + course.mapNote : ''}`)
 + (theta ? ' Map turned course-up: tap the N button for north-up.' : '');
@@ -2783,7 +3252,7 @@ ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#0b1726'; ctx.lineWidth =
 // ── ROWING WIND PANEL ─────────────────────────────────────────────────────
 // rwState is filled by render() (forecast) and renderObservations() (live)
 let rwState = { loc: null, fc: null, hourly: null, hIdx: 0, daily: null, live: null };
-const RW_KIND_VAR = { head: 'var(--orange)', tail: 'var(--green)', cross: 'var(--accent)', calm: 'var(--muted)' };
+const RW_KIND_VAR = { head: 'var(--orange)', tail: 'var(--green)', cross: 'var(--accent)', calm: 'var(--muted)', mixed: 'var(--yellow)' };
 const fmtHead = c => Math.abs(c.head) < 0.5 ? 'None' : `${c.head > 0 ? 'Headwind' : 'Tailwind'} ${Math.round(Math.abs(c.head))} ${WU()}`;
 const fmtCross = c => Math.abs(c.cross) < 0.5 ? 'None' : `${Math.round(Math.abs(c.cross))} ${WU()} from ${c.cross > 0 ? 'right' : 'left'}`;
 const fmtWind = (speed, dir, dirTxt) => !RowingWind.isNum(speed) ? '—' :
@@ -2890,6 +3359,7 @@ function rwDescribe(c) {
 if (!c) return null;
 if (c.speed < wk(2)) return { kind: 'calm', text: 'Calm' };
 if (c.speed < wk(RW_WORDS.variable)) return { kind: 'calm', text: 'Light variable wind' };
+if (c.agg) return { kind: c.agg.kind, text: c.agg.text }; // a head race, averaged over its segments
 const H = Math.abs(c.head), X = Math.abs(c.cross);
 const along = c.head > 0 ? 'headwind' : 'tailwind', side = c.cross > 0 ? 'right' : 'left';
 const off = Math.atan2(X, H) * 180 / Math.PI; // 0 = straight along the boat, 90 = straight across
@@ -2928,9 +3398,10 @@ cross: 'Expect more noticeable steering and balance corrections, particularly in
 function rwInsight(cls, c) {
 if (!c) return '';
 if (c.speed < wk(RW_WORDS.variable)) return 'Very little wind. Expect minimal effect on boat run or steering.';
-const kind = Math.abs(c.cross) >= Math.abs(c.head) ? 'cross' : (c.head > 0 ? 'head' : 'tail');
+const kind = c.agg ? c.agg.kind : Math.abs(c.cross) >= Math.abs(c.head) ? 'cross' : (c.head > 0 ? 'head' : 'tail');
+if (kind === 'mixed') return 'The wind’s effect changes as the course turns. Expect the load and the steering to change from section to section: Wind By Section shows where.';
 let t = RW_INSIGHT[cls][kind];
-if (kind !== 'cross' && Math.abs(c.cross) >= wk(8)) t += ` Some ${c.cross > 0 ? 'right' : 'left'} crosswind as well.`;
+if (kind !== 'cross' && Math.abs(c.cross) >= wk(8)) t += c.agg && c.agg.side === 'both' ? ' Some crosswind as well, from each side in turn.' : ` Some ${c.cross > 0 ? 'right' : 'left'} crosswind as well.`;
 return t;
 }
 
@@ -2965,8 +3436,9 @@ mode = 'now';
 primary = fc ? { ...fc, src: 'Forecast for now · Open-Meteo (no live station reading available)' } : null;
 }
 const badge = mode === 'hour' ? `FORECAST · ${fmtLocalIso(h.time[rwSel]).toUpperCase()}` : mode === 'live' ? 'LIVE OBSERVATION' : 'FORECAST · NOW';
-const a = primary ? RowingWind.analyse(primary.dir, primary.speed, heading) : null;
-const b = secondary ? RowingWind.analyse(secondary.dir, secondary.speed, heading) : null;
+const a = primary ? rwA(primary.dir, primary.speed, hd) : null;
+const b = secondary ? rwA(secondary.dir, secondary.speed, hd) : null;
+const head = isHead(loc); // a head race: figures are averaged over the course's segments
 const desc = a ? rwDescribe(a.comps) : null;
 const kind = desc?.kind || 'calm';
 
@@ -2999,11 +3471,17 @@ rows = primary ? statLine('Wind', fmtWind(primary.speed, primary.dir, primary.di
 headline = `<div class="rw-class rw-k-${kind}">${desc ? desc.text : 'No wind data'}</div>`;
 if (a) {
 const c = a.comps, H = Math.abs(c.head), X = Math.abs(c.cross);
-stats = comp(H < 0.5 ? 'HEAD / TAIL' : c.head > 0 ? 'HEADWIND' : 'TAILWIND', H < 0.5 ? 'None' : `${Math.round(H)} ${WU()}`, '', H, H < 0.5 ? 'calm' : c.head > 0 ? 'head' : 'tail') +
+stats = c.agg
+? comp('ALONG THE COURSE · AVERAGE', H < 0.5 ? 'Even' : `${Math.round(H)} ${WU()}`, H < 0.5 ? '' : c.head > 0 ? 'headwind' : 'tailwind', H, H < 0.5 ? 'calm' : c.head > 0 ? 'head' : 'tail') +
+comp('ACROSS · AVERAGE', X < 0.5 ? 'None' : `${Math.round(X)} ${WU()}`, X < 0.5 ? '' : c.agg.side === 'both' ? 'from each side in turn' : `from ${c.cross > 0 ? 'right' : 'left'}`, X, X < 0.5 ? 'calm' : 'cross')
+: comp(H < 0.5 ? 'HEAD / TAIL' : c.head > 0 ? 'HEADWIND' : 'TAILWIND', H < 0.5 ? 'None' : `${Math.round(H)} ${WU()}`, '', H, H < 0.5 ? 'calm' : c.head > 0 ? 'head' : 'tail') +
 comp('CROSSWIND', X < 0.5 ? 'None' : `${Math.round(X)} ${WU()}`, X < 0.5 ? '' : `from ${c.cross > 0 ? 'right' : 'left'}`, X, X < 0.5 ? 'calm' : 'cross');
 } else stats = `<div class="rw-hint">No wind reading to analyse yet.</div>`;
-rows = statLine('Crew heading', `${compassLong(heading)} (${deg3(heading)})`) +
-(ch.mode === 'preset' && ch.label ? statLine('On the dial', esc(ch.label)) : '') +
+rows = (hd.segs
+? statLine('Analysing', `${esc(hd.label)} · ${(hd.segs.reduce((n, x) => n + x[1], 0) / 1000).toFixed(1)} km as mapped`) +
+statLine('On the dial', `${hd.scope === 'section' ? 'This section' : hd.scope === 'all' ? 'Overall line' : 'Line of this leg'}: ${compassLong(heading)} (${deg3(heading)})`)
+: statLine('Crew heading', `${compassLong(heading)} (${deg3(heading)})`) +
+(ch.mode === 'preset' && ch.label ? statLine('On the dial', esc(ch.label)) : '')) +
 (primary ? statLine('Wind', fmtWind(primary.speed, primary.dir, primary.dirTxt)) : '');
 }
 // Bent courses: head / tail and cross wind for each straight stretch, for the wind on the dial
@@ -3013,30 +3491,32 @@ if (stretches && primary && RowingWind.isNum(primary.speed)) {
 const list = stretches.map((st, i) => ({ st, i }));
 if (returning) list.reverse(); // rowing it the other way: last stretch first, each heading turned round
 const fmtLen = m => m >= 1000 ? (m / 1000).toLocaleString('en-AU', { maximumFractionDigits: 1 }) + ' km' : m + ' m';
-stretchBox = `<div class="rw-sub">Wind By Stretch <span class="rw-legend">${esc(returning ? (course.reverseLabel || 'Reverse') : (course.raceLabel || 'Race direction'))} · ${WU()}</span></div>
+stretchBox = `<div class="rw-sub">${head ? 'Wind By Section' : 'Wind By Stretch'} <span class="rw-legend">${esc(head ? (returning ? 'Reversed' : 'Racing order') : returning ? (course.reverseLabel || 'Reverse') : (course.raceLabel || 'Race direction'))} · ${WU()}</span></div>
 <div class="rw-stretches">${list.map(({ st, i }) => {
 const hdg = RowingWind.norm(st.bearing + (returning ? 180 : 0));
-const r = RowingWind.analyse(primary.dir, primary.speed, hdg), c = r ? r.comps : null;
+const r = head ? RowingWind.analyseSegs(primary.dir, primary.speed, hrSecSegs(course, st, returning)) : RowingWind.analyse(primary.dir, primary.speed, hdg), c = r ? r.comps : null;
 const H = c ? Math.abs(c.head) : 0, X = c ? Math.abs(c.cross) : 0, on = ch.mode === 'preset' && ch.label === st.label;
 return `<button type="button" class="rw-st${on ? ' sel' : ''}" aria-pressed="${on}" onclick="pickStretch(${i})">
 <span class="rw-st-n">${i + 1}</span>
-<span class="rw-st-name">${esc(st.label)}<small>${fmtLen(st.length)} · ${deg2comp(hdg)} ${deg3(hdg)}</small></span>
+<span class="rw-st-name">${esc(st.label)}<small>${head && st.leg ? (st.leg === 'R' ? 'Return · ' : 'Outbound · ') : ''}${fmtLen(st.length)} · ${deg2comp(hdg)} ${deg3(hdg)}</small></span>
 <span class="rw-st-v rw-k-${H < 0.5 ? 'calm' : c.head > 0 ? 'head' : 'tail'}">${H < 0.5 ? '—' : `${c.head > 0 ? 'Head' : 'Tail'} ${Math.round(H)}`}</span>
-<span class="rw-st-v rw-k-${X < 0.5 ? 'calm' : 'cross'}">${X < 0.5 ? '—' : `${c.cross > 0 ? 'Right' : 'Left'} ${Math.round(X)}`}</span>
+<span class="rw-st-v rw-k-${X < 0.5 ? 'calm' : 'cross'}">${X < 0.5 ? '—' : `${c.agg && c.agg.side === 'both' ? 'Both' : c.cross > 0 ? 'Right' : 'Left'} ${Math.round(X)}`}</span>
 </button>`;
 }).join('')}</div>
-<p class="rw-st-note">For the wind on the dial. Each stretch uses its straight-line direction, and the numbers match the Course Map. Tap a stretch to put it on the dial${ch.mode === 'preset' && stretches.some(st => st.label === ch.label) ? '; tap it again for the overall line' : ''}.</p>`;
+<p class="rw-st-note">${head ? `For the wind on the dial. A section is a run of the course that points much the same way, named by its distance from the start; its figures are averaged by distance over its mapped segments, and the numbers match the Course Map. Tap a section to put it on the dial${ch.mode === 'preset' && stretches.some(st => st.label === ch.label) ? '; tap it again for the entire course' : ''}.`
+: `For the wind on the dial. Each stretch uses its straight-line direction, and the numbers match the Course Map. Tap a stretch to put it on the dial${ch.mode === 'preset' && stretches.some(st => st.label === ch.label) ? '; tap it again for the overall line' : ''}.`}</p>`;
 }
+if (head && primary && RowingWind.isNum(primary.speed)) stretchBox = hrExposureHTML(loc, hd, a, primary, returning) + stretchBox;
 const src = `<div class="rw-src">${primary ? esc(primary.src) : ''}${b ? ` · Forecast for now: ${rwDescribe(b.comps).text.toLowerCase()} (${fmtWind(secondary.speed, secondary.dir)})` : ''}</div>`;
 const insight = hd && a ? `<div class="rw-insight"><span class="rw-insight-t">Rowing insight · ${rwBoat}</span>${esc(rwInsight(rwBoat, a.comps))}</div>` : '';
 
 // Compare the two directions for the wind on the dial (folded away by default)
 let compare = '';
 if (hd && primary) {
-const rev = RowingWind.analyse(primary.dir, primary.speed, RowingWind.norm(heading + 180));
+const rev = hd.segs ? RowingWind.analyseSegs(primary.dir, primary.speed, hd.segs.map(x => [RowingWind.norm(x[0] + 180), x[1]])) : RowingWind.analyse(primary.dir, primary.speed, RowingWind.norm(heading + 180));
 if (a && rev) {
 const alongTxt = c => Math.abs(c.head) < 0.5 ? 'None' : `${c.head > 0 ? 'Head' : 'Tail'} ${Math.round(Math.abs(c.head))}`;
-const crossTxt = c => Math.abs(c.cross) < 0.5 ? 'None' : `${c.cross > 0 ? 'Right' : 'Left'} ${Math.round(Math.abs(c.cross))}`;
+const crossTxt = c => Math.abs(c.cross) < 0.5 ? 'None' : `${c.agg && c.agg.side === 'both' ? 'Both' : c.cross > 0 ? 'Right' : 'Left'} ${Math.round(Math.abs(c.cross))}`;
 const names = hasRace && (ch.mode === 'race' || ch.mode === 'reverse')
 ? (ch.mode === 'race' ? [course.raceLabel || 'Race direction', course.reverseLabel || 'Reverse'] : [course.reverseLabel || 'Reverse', course.raceLabel || 'Race direction'])
 : ['This heading', 'Opposite way'];
@@ -3054,7 +3534,7 @@ let hours = '';
 if (h && hd) {
 const cards = [];
 for (let i = hIdx; i < Math.min(hIdx + 12, h.time.length); i++) {
-const r = RowingWind.analyse(h.wind_direction_10m[i], h.wind_speed_10m[i], heading);
+const r = rwA(h.wind_direction_10m[i], h.wind_speed_10m[i], hd);
 if (!r) continue;
 const t = i === hIdx ? 'Now' : fmtLocalIso(h.time[i]);
 const on = i === hIdx ? rwSel === null : rwSel === i;
@@ -3083,12 +3563,13 @@ el.innerHTML = `<div class="section-title">Rowing Wind</div>
 <div class="rw-panel">
 <div class="rw-top">
 <div class="rw-course">
-<div class="rw-course-name">${hasRace ? `${course.path ? 'Overall line' : 'Course'}: ${compassLong(course.bearing)} (${deg3(course.bearing)})` : (course.status === 'none' ? 'No fixed racing course' : 'Course direction not set')}</div>
+<div class="rw-course-name">${head ? `Head race · ${esc(course.kmText)} · ${esc(course.hr.water)}` : hasRace ? `${course.path ? 'Overall line' : 'Course'}: ${compassLong(course.bearing)} (${deg3(course.bearing)})` : (course.status === 'none' ? 'No fixed racing course' : 'Course direction not set')}</div>
 ${course.status === 'none' ? '' : `<span class="chip ${st.chip}">${st.text}</span>`}
 </div>
 </div>
 ${coursePickHTML(loc, 'rw-pick')}
-${course.winding && (ch.mode === 'race' || ch.mode === 'reverse') ? '<div class="rw-hint rw-winding">This course bends a lot, so the dial\'s overall line is only a rough guide. Use Wind By Stretch below for each straight.</div>' : ''}
+${head && hd && hd.segs ? `<div class="rw-hint rw-winding">${hd.scope === 'section' ? 'The dial and the figures show this section, averaged by distance over its mapped segments.' : `The figures follow the course in racing order: each of its ${hd.segs.length} mapped segments is worked out on its own, then averaged by distance. The dial can show only one direction, so it shows ${hd.scope === 'all' ? 'the overall line' : 'the line of this leg'}; tap a section below to put that on the dial.`}</div>`
+: course.winding && (ch.mode === 'race' || ch.mode === 'reverse') ? '<div class="rw-hint rw-winding">This course bends a lot, so the dial\'s overall line is only a rough guide. Use Wind By Stretch below for each straight.</div>' : ''}
 ${headline}
 ${boatSel}
 <div class="rw-body">
@@ -3103,7 +3584,8 @@ ${rows}${src}
 ${insight}
 <div class="rw-controls" role="group" aria-label="Crew heading">
 ${hasRace ? `<button type="button" class="rw-btn${ch.mode === 'race' ? ' active' : ''}" onclick="setHeading('race')">${esc(course.raceLabel || 'Race direction')}</button>` : ''}
-<button type="button" class="rw-btn${returning ? ' active' : ''}" aria-pressed="${returning}" onclick="reverseHeading()"${hd ? '' : ' disabled'}>⇄ ${esc(hasRace && course.reverseLabel ? course.reverseLabel : 'Reverse')}</button>
+${head && course.legs ? ['O', 'R'].map(L => `<button type="button" class="rw-btn${ch.mode === 'leg' && ch.label === L ? ' active' : ''}" aria-pressed="${ch.mode === 'leg' && ch.label === L}" onclick="setHeading('leg',null,'${L}')">${L === 'O' ? 'Outbound' : 'Return'}</button>`).join('')
+: `<button type="button" class="rw-btn${returning ? ' active' : ''}" aria-pressed="${returning}" onclick="reverseHeading()"${hd ? '' : ' disabled'}>⇄ ${esc(hasRace && course.reverseLabel ? course.reverseLabel : 'Reverse')}</button>`}
 <button type="button" class="rw-btn rw-adjust" aria-expanded="${adjOpen}" onclick="rwState.adjOpen=${!adjOpen};renderRowingWind()"aria-label="Adjust heading">Adjust<span class="lbl-long"> heading</span> <span aria-hidden="true">${adjOpen ? '▴' : '▾'}</span></button>
 </div>
 ${adjOpen ? `<div class="rw-adjust-box">
@@ -3117,8 +3599,8 @@ ${compare}
 <div id="rw-stretchbox">${stretchBox}</div>
 ${hours}
 <details class="rw-about"${rwState.aboutOpen ? ' open' : ''} ontoggle="rwState.aboutOpen=this.open"><summary>About This Course</summary>
-<p>${esc(course.description || '')}</p>
-${course.source ? `<p><strong>Source:</strong> ${esc(course.source)}</p>` : ''}
+${head ? hrAboutHTML(loc) : `<p>${esc(course.description || '')}</p>
+${course.source ? `<p><strong>Source:</strong> ${esc(course.source)}</p>` : ''}`}
 <p>Left and right are relative to the direction of travel (the way the boat is moving, not the way rowers face). Headwind and crosswind components are calculated from the wind vector; these labels describe the wind's direction only, not whether conditions are safe to row. The 4+ and 4x+ are drawn stern-coxed.</p>
 </details>
 </div>`;
@@ -3139,17 +3621,17 @@ if (!loc) return;
 const hd = effectiveHeading(loc), heading = hd ? hd.bearing : null;
 const tile = document.getElementById('r-wind-course');
 if (tile) {
-const r = fc ? RowingWind.analyse(fc.dir, fc.speed, heading) : null;
+const r = fc ? rwA(fc.dir, fc.speed, hd) : null;
 tile.textContent = r ? ` · ${r.cls.plain}` : '';
 }
 document.querySelectorAll('.hourly-course[data-i]').forEach(el => {
-const i = +el.dataset.i, r = h ? RowingWind.analyse(h.wind_direction_10m[i], h.wind_speed_10m[i], heading) : null;
+const i = +el.dataset.i, r = h ? rwA(h.wind_direction_10m[i], h.wind_speed_10m[i], hd) : null;
 el.textContent = r ? r.cls.short : '';
 el.className = 'hourly-course' + (r ? ` rw-k-${r.cls.kind}` : '');
 });
 document.querySelectorAll('.daily-course[data-i]').forEach(el => {
-const i = +el.dataset.i, r = dd ? RowingWind.analyse(dd.wind_direction_10m_dominant[i], dd.wind_speed_10m_max[i], heading) : null;
-el.textContent = r ? `Mostly ${r.cls.plain.toLowerCase()}` : '';
+const i = +el.dataset.i, r = dd ? rwA(dd.wind_direction_10m_dominant[i], dd.wind_speed_10m_max[i], hd) : null;
+el.textContent = r ? (r.cls.kind === 'mixed' ? 'Mixed wind' : `Mostly ${r.cls.plain.toLowerCase()}`) : '';
 el.className = 'daily-course' + (r ? ` rw-k-${r.cls.kind}` : '');
 });
 }
@@ -3846,7 +4328,10 @@ EGUB: ['RAF Benson', 51.616, -1.096], EGLL: ['London Heathrow', 51.4775, -0.4614
 LBPD: ['Plovdiv Airport', 42.068, 24.851], LSME: ['Emmen', 47.092, 8.305], LSZH: ['Zurich Airport', 47.458, 8.548],
 LKPR: ['Prague Airport', 50.101, 14.26], EDDL: ['Düsseldorf Airport', 51.289, 6.767], LHUD: ['Szeged Airport', 46.247, 20.091],
 LHKE: ['Kecskemét', 46.9175, 19.749], LIMC: ['Milan Malpensa', 45.63, 8.723], EPPO: ['Poznań Airport', 52.421, 16.826],
-KLGB: ['Long Beach Airport', 33.8177, -118.1516], LIQN: ['Rieti', 42.427, 12.852], LIRV: ['Viterbo', 42.43, 12.064], LIRZ: ['Perugia Airport', 43.096, 12.513]
+KLGB: ['Long Beach Airport', 33.8177, -118.1516],
+EHAM: ['Amsterdam Schiphol', 52.3086, 4.7639], LFSB: ['Basel-Mulhouse Airport', 47.59, 7.5292], LIMF: ['Turin Airport', 45.2008, 7.6497], EBOS: ['Ostend-Bruges Airport', 51.1989, 2.8622],
+LHBP: ['Budapest Airport', 47.4369, 19.2556], KBOS: ['Boston Logan', 42.3643, -71.0052], KCHA: ['Chattanooga Airport', 35.0353, -85.2038], KPHL: ['Philadelphia International', 39.8719, -75.2411],
+KBFI: ['Boeing Field, Seattle', 47.53, -122.3019], KSEA: ['Seattle-Tacoma', 47.4489, -122.3094], CYPQ: ['Peterborough Airport', 44.23, -78.3633], ZSSS: ['Shanghai Hongqiao', 31.1979, 121.3363], LIQN: ['Rieti', 42.427, 12.852], LIRV: ['Viterbo', 42.43, 12.064], LIRZ: ['Perugia Airport', 43.096, 12.513]
 };
 const METAR_FRESH_MIN = 100; // a report older than this is passed over when another station has a newer one
 const METAR_FAR_KM = 40;     // beyond this an airport's wind is shown for reference only
@@ -3902,7 +4387,7 @@ async proxy(stn) { if (!CORS_PROXY) throw new Error('no proxy'); return METAR_SO
 async iem(stn) {
 const got = await Promise.allSettled(stn.metar.map(async id => {
 const us = /^K[A-Z]{3}$/.test(id) && stn.state2;
-const r = await fetchWithTimeout(`https://mesonet.agron.iastate.edu/json/current.py?station=${us ? id.slice(1) : id}&network=${us ? stn.state2 + '_ASOS' : stn.cc + '__ASOS'}`, 9000);
+const r = await fetchWithTimeout(`https://mesonet.agron.iastate.edu/json/current.py?station=${us ? id.slice(1) : id}&network=${stn.net || (us ? stn.state2 + '_ASOS' : stn.cc + '__ASOS')}`, 9000);
 if (!r.ok) throw new Error(`HTTP ${r.status}`);
 const m = parseMetar(((await r.json()).last_ob || {}).raw || ''); if (m) m.icao = id; return m;
 }));
@@ -4632,6 +5117,7 @@ closeVenueSheet();
 updateVenueButton();
 updateFreshness();
 window.scrollTo({ top: 0, behavior: 'smooth' });
+{ const t = isFresh(idx) ? -1 : wxTwin(idx); if (t >= 0) cache[idx] = { data: cache[t].data, at: cache[t].at }; } // same water, same forecast: no second request
 if (isFresh(idx)) {
 render(cache[idx].data, LOCATIONS[idx]);
 } else {
@@ -4694,7 +5180,17 @@ const uvRaw = i >= 0 ? d.hourly.uv_index?.[i] : null;
 return { at: Date.now(), wind: Math.round(wk(c.wind_speed_10m)), gust: Math.round(wk(c.wind_gusts_10m)),
 code: c.weathercode, cape: c.cape ?? 0, uv: uvRaw == null ? null : Math.round(uvRaw) };
 }
-async function fetchOverview(idx) {
+// Venues on the same water (the same `wx` name) use one sampling point, so one request serves them all
+const wxTwin = idx => { const k = LOCATIONS[idx].wx; return k ? LOCATIONS.findIndex((l, j) => j !== idx && l.wx === k && isFresh(j)) : -1; };
+const overviewShared = {};
+function fetchOverview(idx) {
+const k = LOCATIONS[idx].wx, sh = k && overviewShared[k];
+if (sh && Date.now() - sh.at < REFRESH_MS) return sh.p;
+const p = fetchOverviewNow(idx);
+if (k) { overviewShared[k] = { at: Date.now(), p }; p.catch(() => { delete overviewShared[k]; }); }
+return p;
+}
+async function fetchOverviewNow(idx) {
 const loc = LOCATIONS[idx];
 const params = new URLSearchParams({
 latitude: loc.lat, longitude: loc.lon, timezone: loc.tz,
@@ -4707,6 +5203,7 @@ return currentSummary(await res.json());
 }
 function venueSummary(i) {
 if (isFresh(i)) return currentSummary(cache[i].data); // full data already loaded
+{ const t = wxTwin(i); if (t >= 0) return currentSummary(cache[t].data); } // …or loaded for the venue next door on the same water
 const o = overview[i];
 return o && (Date.now() - o.at) < REFRESH_MS ? o : null;
 }
@@ -4722,7 +5219,7 @@ const has = t => String(t || '').toLowerCase().includes(q);
 const out = [];
 LOCATIONS.forEach((loc, i) => {
 const c = (loc.courses || []).find(x => has(x.name));
-if (has(loc.short) || has(loc.name) || has(loc.state) || has(loc.area)) out.push({ i });
+if (has(loc.short) || has(loc.name) || has(loc.state) || has(loc.area) || has(loc.keywords)) out.push({ i }); // keywords: a head race's city, country, river and abbreviations
 else if (c) out.push({ i, ck: c.key });
 });
 return out;
@@ -4731,7 +5228,10 @@ function pickVenue(i, ck) { if (ck) setCourse(ck, i); selectLocation(i); }
 const venueIsNew = loc => !!loc.newUntil && Date.now() < Date.parse(loc.newUntil); // a venue added recently: tagged "New" until that moment
 function renderVenueList() {
 const q = venueQuery(), shown = venueShown();
-document.getElementById('venue-tabs').innerHTML = VENUE_TABS.map(([k, label]) =>
+const tabsEl = document.getElementById('venue-tabs');
+setTimeout(() => { const on = tabsEl.querySelector('.venue-tab.active'); // five tabs can be wider than a phone: keep the open one in view
+if (on) { if (on.offsetLeft < tabsEl.scrollLeft) tabsEl.scrollLeft = on.offsetLeft - 4; else if (on.offsetLeft + on.offsetWidth > tabsEl.scrollLeft + tabsEl.clientWidth) tabsEl.scrollLeft = on.offsetLeft + on.offsetWidth - tabsEl.clientWidth + 4; } }, 0);
+tabsEl.innerHTML = VENUE_TABS.map(([k, label]) =>
 `<button type="button" role="tab" aria-selected="${!q && k === venueTab}" class="venue-tab${!q && k === venueTab ? ' active' : ''}" onclick="setVenueTab('${k}')">${label}${k !== 'fav' && LOCATIONS.some((l, i) => venueIsNew(l) && venueGroup(i) === k) ? '<span class="venue-new-dot" aria-label=", has a new venue"></span>' : ''}</button>`).join('');
 const others = shown.some(({ i }) => venueTimeDiff(LOCATIONS[i]));
 document.getElementById('venue-note').textContent = `Forecast wind / gust in ${WU()} and a verdict for each venue right now, using your current limits.${others ? ` Times are local to each venue; ahead and behind are against ${myCity}.` : ''} Tap a venue to open it.`;
@@ -4740,7 +5240,7 @@ document.getElementById('venue-list').innerHTML = !shown.length
 ? `<div class="venue-empty">${q ? 'No venue or course matches that.' : 'No favourites yet. Tap ☆ beside any venue to keep it here. Swiping the venue button then steps through your favourites.'}</div>`
 : shown.map(({ i, ck }) => {
 const loc = LOCATIONS[i], fav = favVenues.has(loc.short);
-const area = !q && venueTab === 'wa' ? (loc.area || 'Other') : null; // WA is split by water
+const area = q ? null : venueTab === 'wa' ? (loc.area || 'Other') : venueTab === 'head' ? (loc.region || 'Other') : null; // WA is split by water, the head races by continent
 const areaHead = area && area !== lastArea ? `<div class="venue-group">${area}</div>` : '';
 if (area) lastArea = area;
 const sum = venueSummary(i);
@@ -4754,11 +5254,13 @@ if (ck) bits.push('Course: ' + loc.courses.find(x => x.key === ck).name);
 else if (loc.courses) bits.push(loc.courses.length + ' courses');
 const ev = nextEvent(loc);
 if (ev) { const dg = dayGap(venueToday(loc), ev.date); bits.push(`⚑ ${dg === 0 ? 'today' : dg === 1 ? 'tomorrow' : 'in ' + dg + ' days'}`); }
-if (q || venueTab !== 'wa') bits.push(`${loc.state} · ${venueTimeLine(loc)}`);
+const hrow = isHead(loc);
+if (hrow) bits.unshift(`${loc.city}, ${loc.country}`, loc.course.kmText + (loc.course.hr.historical ? ', historical course' : ''));
+if (q || venueTab !== 'wa') bits.push(hrow ? venueTimeLine(loc) : `${loc.state} · ${venueTimeLine(loc)}`);
 const opens = venueOpens[venueSlug(loc)];
 return `${areaHead}<div class="venue-row-wrap"><button type="button" class="venue-row${i === currentLoc ? ' active' : ''}" onclick="pickVenue(${i}${ck ? `,'${ck}'` : ''})"${i === currentLoc ? ' aria-current="true"' : ''}>
 <img src="${loc.icon}" alt="">
-<span class="venue-row-text"><span class="venue-row-name">${loc.short}${venueIsNew(loc) ? ' <span class="venue-new">New</span>' : ''}</span>${bits.length ? `<span class="venue-row-meta">${esc(bits.join(' · '))}</span>` : ''}</span>
+<span class="venue-row-text"><span class="venue-row-name">${loc.short}${venueIsNew(loc) ? ' <span class="venue-new">New</span>' : ''}</span>${bits.length ? `<span class="venue-row-meta${hrow ? ' head' : ''}">${esc(bits.join(' · '))}</span>` : ''}</span>
 <span class="venue-row-right">${right}</span>
 </button><button type="button" class="venue-star" aria-pressed="${fav}" aria-label="${fav ? 'Remove' : 'Add'} ${loc.short} ${fav ? 'from' : 'to'} favourites" onclick="toggleFav(${i})">${fav ? '★' : '☆'}${opens && opens.v ? `<span class="venue-opens" aria-hidden="true">${opens.v.toLocaleString('en-AU')}</span>` : ''}</button></div>`;
 }).join('');
@@ -5438,7 +5940,7 @@ const why = v.level === 'ok' ? 'Wind, gusts and storm risk all stay under your l
 
 // wind on the course, for the middle of the session and the heading currently set
 const hd = effectiveHeading(loc);
-const a = hd ? RowingWind.analyse(h.wind_direction_10m[mid], h.wind_speed_10m[mid], hd.bearing) : null;
+const a = rwA(h.wind_direction_10m[mid], h.wind_speed_10m[mid], hd);
 const d = a ? rwDescribe(a.comps) : null;
 const courseTxt = !hd ? 'Set a heading in Rowing Wind' : !d ? '—'
 : `${d.text}${a.comps.speed >= wk(2) ? ` <small>${Math.abs(a.comps.head) < 0.5 ? '' : `${a.comps.head > 0 ? 'head' : 'tail'} ${Math.round(Math.abs(a.comps.head))}`}${Math.abs(a.comps.head) >= 0.5 && Math.abs(a.comps.cross) >= 0.5 ? ' · ' : ''}${Math.abs(a.comps.cross) < 0.5 ? '' : `cross ${Math.round(Math.abs(a.comps.cross))} from ${a.comps.cross > 0 ? 'right' : 'left'}`} · heading ${deg3(hd.bearing)}</small>` : ''}`;
@@ -5491,8 +5993,8 @@ let wind = `Forecast wind ${t('r-wind')}${fc && RowingWind.isNum(fc.dir) ? ' fro
 const live = rwState.live && rwState.live.loc === loc && RowingWind.isNum(rwState.live.speed) ? rwState.live : null;
 if (live) wind += `. Live at ${live.station}: ${Math.round(live.speed)}${lastObs && RowingWind.isNum(lastObs.gust) ? ', gusts ' + Math.round(lastObs.gust) : ''} ${WU()}${live.dirTxt ? ' ' + live.dirTxt : ''}`;
 lines.push(wind + '.');
-const w = live || fc, a = w && hd ? RowingWind.analyse(w.dir, w.speed, hd.bearing) : null, d = a ? rwDescribe(a.comps) : null;
-if (d) lines.push(`On the course (heading ${deg3(hd.bearing)}): ${d.text.toLowerCase()}.`);
+const w = live || fc, a = w ? rwA(w.dir, w.speed, hd) : null, d = a ? rwDescribe(a.comps) : null;
+if (d) lines.push(`On the course (${hd.segs ? hd.label.toLowerCase() : 'heading ' + deg3(hd.bearing)}): ${d.text.toLowerCase()}.`);
 lines.push(`${t('r-heat')}, ${t('r-heat-sub').toLowerCase()} · rain ${t('r-rain')} · UV ${t('r-uv')} · storm risk ${t('r-storm').toLowerCase()}.`);
 const ses = document.querySelector('#session-card .ss-when');
 if (ses) { const dd = [...document.querySelectorAll('#session-card .ss-grid dd')].map(e => e.textContent.replace(/\s+/g, ' ').trim());
@@ -5564,20 +6066,20 @@ const fc = rwState.loc === loc ? rwState.fc : null, hd = effectiveHeading(loc), 
 const live = rwState.live && rwState.live.loc === loc && RowingWind.isNum(rwState.live.speed) ? rwState.live : null, w = live || fc;
 const back = ch.mode === 'reverse' || ((ch.mode === 'custom' || ch.mode === 'preset') && !!ch.rev);
 const along = c => Math.abs(c.head) < 0.5 ? '—' : `${c.head > 0 ? 'Head' : 'Tail'} ${Math.round(Math.abs(c.head))}`;
-const cross = c => Math.abs(c.cross) < 0.5 ? '—' : `${c.cross > 0 ? 'From right' : 'From left'} ${Math.round(Math.abs(c.cross))}`;
+const cross = c => Math.abs(c.cross) < 0.5 ? '—' : `${c.agg && c.agg.side === 'both' ? 'Each side' : c.cross > 0 ? 'From right' : 'From left'} ${Math.round(Math.abs(c.cross))}`;
 let courseHtml = '';
 if (w && hd) {
-const a = RowingWind.analyse(w.dir, w.speed, hd.bearing), d = a ? rwDescribe(a.comps) : null;
+const a = rwA(w.dir, w.speed, hd), d = a ? rwDescribe(a.comps) : null, headRace = isHead(loc);
 courseHtml = `<h2>Wind on the course</h2>
 <div><b>${d ? esc(d.text) : 'No wind reading'}</b> · ${live ? `live reading at ${esc(live.station)}` : 'forecast for now'}: ${esc(fmtWind(w.speed, w.dir, w.dirTxt))}</div>
-<div class="bf-note">${esc(hd.label || 'Crew heading')}: ${compassLong(hd.bearing)} (${deg3(hd.bearing)})${a ? ` · ${along(a.comps).toLowerCase()} · crosswind ${cross(a.comps).toLowerCase()} ${WU()}` : ''}</div>`;
+<div class="bf-note">${hd.segs ? `${esc(hd.label)}, averaged by distance over the mapped course` : `${esc(hd.label || 'Crew heading')}: ${compassLong(hd.bearing)} (${deg3(hd.bearing)})`}${a ? ` · ${along(a.comps).toLowerCase()} · crosswind ${cross(a.comps).toLowerCase()} ${WU()}` : ''}</div>`;
 const sts = Array.isArray(course.stretches) && course.stretches.length > 1 ? course.stretches : null;
 if (sts) {
 const list = sts.map((x, i) => ({ x, i })); if (back) list.reverse();
-courseHtml += `<table class="bf-table" style="margin-top:8px"><thead><tr><th>Stretch</th><th class="n">Heading</th><th class="n">Along</th><th class="n">Across</th></tr></thead><tbody>${list.map(({ x, i }) => {
-const hdg = RowingWind.norm(x.bearing + (back ? 180 : 0)), r = RowingWind.analyse(w.dir, w.speed, hdg), c = r ? r.comps : { head: 0, cross: 0 };
+courseHtml += `<table class="bf-table" style="margin-top:8px"><thead><tr><th>${headRace ? 'Section' : 'Stretch'}</th><th class="n">Heading</th><th class="n">Along</th><th class="n">Across</th></tr></thead><tbody>${list.map(({ x, i }) => {
+const hdg = RowingWind.norm(x.bearing + (back ? 180 : 0)), r = headRace ? RowingWind.analyseSegs(w.dir, w.speed, hrSecSegs(course, x, back)) : RowingWind.analyse(w.dir, w.speed, hdg), c = r ? r.comps : { head: 0, cross: 0 };
 return `<tr><td>${i + 1}. ${esc(x.label)}</td><td class="n">${deg3(hdg)}</td><td class="n">${along(c)}</td><td class="n">${cross(c)}</td></tr>`; }).join('')}</tbody></table>
-<div class="bf-note">${WU()}, ${esc(back ? (course.reverseLabel || 'reverse direction') : (course.raceLabel || 'race direction')).toLowerCase()}. Each stretch uses its straight-line direction; the numbers match the map.</div>`;
+<div class="bf-note">${WU()}, ${esc(back ? (course.reverseLabel || 'reverse direction') : (course.raceLabel || 'race direction')).toLowerCase()}. ${headRace ? 'Each section is averaged by distance over its mapped segments; the numbers match the map. Provisional course: not surveyed, not for navigation.' : 'Each stretch uses its straight-line direction; the numbers match the map.'}</div>`;
 }
 }
 // the next few hours
@@ -5586,7 +6088,7 @@ const h = lastHourly;
 if (h && h.time) {
 const rows = [];
 for (let i = lastHIdx; i < Math.min(lastHIdx + 7, h.time.length); i++) {
-const r = hd ? RowingWind.analyse(h.wind_direction_10m[i], h.wind_speed_10m[i], hd.bearing) : null;
+const r = rwA(h.wind_direction_10m[i], h.wind_speed_10m[i], hd);
 rows.push(`<tr><td>${i === lastHIdx ? 'Now' : fmtLocalIso(h.time[i])}</td><td class="n">${deg2comp(h.wind_direction_10m[i])} ${Math.round(h.wind_speed_10m[i])}</td><td class="n">${Math.round(h.wind_gusts_10m[i])}</td><td>${r ? esc(r.cls.plain) : '—'}</td><td class="n">${h.precipitation_probability ? Math.round(h.precipitation_probability[i] ?? 0) + '%' : '—'}</td></tr>`);
 }
 hoursHtml = `<h2>Next hours (forecast)</h2><table class="bf-table"><thead><tr><th>Time</th><th class="n">Wind ${WU()}</th><th class="n">Gust</th><th>On the course</th><th class="n">Rain</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
@@ -5849,14 +6351,16 @@ addEventListener('touchend', end, { passive: true }); addEventListener('touchcan
 // ── FAVOURITE VENUES + SWIPE BETWEEN VENUES ───────────────────────────────
 const favVenues = new Set((() => { try { return JSON.parse(store.get('favs', '[]')); } catch { return []; } })());
 // Venues are grouped by place. WA is split by water; the international venues are in A–Z order.
-const VENUE_TABS = [['fav', '★ Favourites'], ['wa', 'WA'], ['aus', 'Australia'], ['intl', 'International']];
+const VENUE_TABS = [['fav', '★ Favourites'], ['wa', 'WA'], ['aus', 'Australia'], ['intl', 'International'], ['head', 'Head Races']];
+const HEAD_REGIONS = ['Oceania', 'Europe', 'North America', 'Asia']; // the sub-headings in the Head Races tab
 const WA_AREAS = ['Swan River', 'Canning River', 'Lakes & Regional'];
-const venueGroup = i => LOCATIONS[i].group === 'intl' ? 'intl' : LOCATIONS[i].state === 'WA' ? 'wa' : 'aus';
+const venueGroup = i => LOCATIONS[i].group === 'head' ? 'head' : LOCATIONS[i].group === 'intl' ? 'intl' : LOCATIONS[i].state === 'WA' ? 'wa' : 'aus';
 function venueTabList(tab) {
 const all = LOCATIONS.map((_, i) => i);
 if (tab === 'fav') return all.filter(i => favVenues.has(LOCATIONS[i].short));
 const list = all.filter(i => venueGroup(i) === tab);
 if (tab === 'wa') { const rank = i => { const r = WA_AREAS.indexOf(LOCATIONS[i].area); return r < 0 ? WA_AREAS.length : r; }; list.sort((a, b) => rank(a) - rank(b) || a - b); }
+if (tab === 'head') { const rank = i => { const r = HEAD_REGIONS.indexOf(LOCATIONS[i].region); return r < 0 ? HEAD_REGIONS.length : r; }; list.sort((a, b) => rank(a) - rank(b) || a - b); }
 if (tab === 'intl') list.sort((a, b) => LOCATIONS[a].short.localeCompare(LOCATIONS[b].short));
 return list;
 }
