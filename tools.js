@@ -1,4 +1,4 @@
-// Weatherow tools (build 47): plot a course, the Sheltered water sums, the shared picture, compare, the crew briefing
+// Weatherow tools (build 48): plot a course, the Sheltered water sums, the shared picture, compare, the crew briefing
 // page and the cox sheet. Fetched by the page the first time one is wanted. Keep this file beside index.html.
 // ── Plot a course (full-screen map) ── tap the start, each bend and the finish; copy the result into a message
 function cmToggleEdit() { cmEdit.on = !cmEdit.on; if (cmEdit.on) { cmSt('-f').tip = null; document.getElementById('cmf-sheet').classList.add('open'); } cmEditSync(); renderCourseMap('-f'); }
@@ -290,10 +290,10 @@ cv.hidden = false;
 }
 return {
 elev: !!w.elev,
-lead: 'Sheltered water (trial): an estimate of shelter from the wind, not of the water as it is.',
+lead: 'Sheltered water: an estimate of shelter from the wind, not of the water as it is.',
 more: w.state !== 'ready' ? '' : `It is worked out from the map: how far the wind has run over open water${w.elev ? ', and high ground on the bank it comes off' : ''}. It cannot see current against wind, boat wash, shallows or moorings, nor trees and buildings. It does not show where to row: keep to the club traffic pattern. Tap the water to see what a spot is graded on.${w.elev ? ' Bank heights: Terrain Tiles (Mapzen, AWS Open Data).' : ' Bank heights could not be loaded just now, so only open water is counted.'}`,
 msg: w.state === 'working' ? 'Sheltered water: working it out…' : w.state === 'failed' ? 'Sheltered water: the map could not be read on this device or connection, so this layer is not available right now.'
-: `Sheltered water (trial): an estimate of shelter from the wind, not of the water as it is. It is worked out from the map: how far the wind has run over open water${w.elev ? ', and high ground on the bank it comes off' : ''}. It cannot see current against wind, boat wash, shallows or moorings, nor trees and buildings. It does not show where to row: keep to the club traffic pattern. Tap the water to see what a spot is graded on.${w.elev ? ' Bank heights: Terrain Tiles (Mapzen, AWS Open Data).' : ' Bank heights could not be loaded just now, so only open water is counted.'}`,
+: `Sheltered water: an estimate of shelter from the wind, not of the water as it is. It is worked out from the map: how far the wind has run over open water${w.elev ? ', and high ground on the bank it comes off' : ''}. It cannot see current against wind, boat wash, shallows or moorings, nor trees and buildings. It does not show where to row: keep to the club traffic pattern. Tap the water to see what a spot is graded on.${w.elev ? ' Bank heights: Terrain Tiles (Mapzen, AWS Open Data).' : ' Bank heights could not be loaded just now, so only open water is counted.'}`,
 at: w.state !== 'ready' ? null : (x, y) => { // a point on the screen → what was worked out there
 const m = w.mask, sx = x - o.W / 2, sy = y - o.H / 2, wx = (o.ox + o.W / 2 + sx * Math.cos(ta) + sy * Math.sin(ta)) / f, wy = (o.oy + o.H / 2 - sx * Math.sin(ta) + sy * Math.cos(ta)) / f;
 const col = Math.floor((wx - m.X0) / m.cell), row = Math.floor((wy - m.Y0) / m.cell);
@@ -318,7 +318,7 @@ const dlg = document.getElementById('cm-pic'), msg = document.getElementById('cm
 dlg.hidden = false; pic.hidden = true; document.getElementById('cm-pic-btns').hidden = true; msg.textContent = 'Making the picture…';
 const wcv = el('cm-water'), shWater = !!(wcv && !wcv.hidden), shLee = !shWater && /More sheltered side/.test((el('cm-legend') || {}).textContent || ''); // a shelter layer is in the picture: it must say what it is
 const W = map.clientWidth, H = map.clientHeight, theta = st.view.theta, S = 2, ink = '#0b1726';
-const capNote = shWater ? 'Sheltered water (trial): an estimate of shelter from the wind, not of the water as it is. It does not show where to row.' + (cmPal === 'rag' ? ' Green to red is not a go or stop signal.' : '')
+const capNote = shWater ? 'Sheltered water: an estimate of shelter from the wind, not of the water as it is. It does not show where to row.' + (cmPal === 'rag' ? ' Green to red is not a go or stop signal.' : '')
 : shLee ? 'Sheltered side: read from the wind’s angle to the course only. It does not show where to row.' + (cmPal === 'rag' ? ' Green to red is not a go or stop signal.' : '') : '';
 const capLines = []; if (capNote) { const m = document.createElement('canvas').getContext('2d'); m.font = '500 10.5px Barlow, sans-serif'; let ln = '';
 capNote.split(' ').forEach(wd => { const t = ln ? ln + ' ' + wd : wd; if (m.measureText(t).width > W - 16 && ln) { capLines.push(ln); ln = wd; } else ln = t; }); if (ln) capLines.push(ln); }
@@ -563,4 +563,4 @@ try { await navigator.clipboard.writeText(text); alertMsg('Copied. Paste it into
 }
 function alertMsg(m) { const b = document.querySelector('.bf-bar'); let n = document.getElementById('bf-msg'); if (!n) { n = document.createElement('span'); n.id = 'bf-msg'; n.style.cssText = 'color:#cfe0f3;font-size:13px;align-self:center'; b.appendChild(n); } n.textContent = m; setTimeout(() => { n.textContent = ''; }, 4000); }
 
-window.__tools = 47;
+window.__tools = 48;

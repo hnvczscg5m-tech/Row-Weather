@@ -1516,11 +1516,11 @@ Install Weatherow app</button>
 <div class="sheet-note">The colours of the two shelter layers: more sheltered to more exposed either way.</div>
 <div class="set-row" style="margin-top:8px">
 <button type="button" class="rw-btn" id="ml-lee" aria-pressed="false" onclick="cmToggleLee();showLookButtons()">Sheltered side</button>
-<button type="button" class="rw-btn" id="ml-water" aria-pressed="false" onclick="cmToggleWater();showLookButtons()">Sheltered water · trial</button>
+<button type="button" class="rw-btn" id="ml-water" aria-pressed="false" onclick="cmToggleWater();showLookButtons()">Sheltered water</button>
 <button type="button" class="rw-btn" id="ml-labels" aria-pressed="false" onclick="cmToggleLabels();showLookButtons()">Labels</button>
 <button type="button" class="rw-btn" id="ml-up" aria-pressed="false" onclick="cmToggleUp();showLookButtons()">Course up</button>
 </div>
-<div class="sheet-note">Layers on the Course Map. Sheltered water shows at the venues in the trial.</div>
+<div class="sheet-note">Layers on the Course Map. Sheltered water shows at the venues it has been set up for. Sheltered side is switched here only.</div>
 </div>
 <div class="set-group">
 <div class="set-row"><button type="button" class="rw-btn" onclick="closeSettings();openGuide()">Show the quick guide</button></div>
@@ -1587,7 +1587,7 @@ Install Weatherow app</button>
 <div class="bf-page" id="bf-page"></div>
 </div>
 
-<footer>Weatherow · Rowing venues · Open-Meteo CC BY 4.0<span class="ticks" aria-hidden="true"><span class="saves" id="saves" hidden></span><span class="saves" id="visits" hidden></span></span><span class="build" id="build">Build 30 Nov 2026 · 47</span></footer>
+<footer>Weatherow · Rowing venues · Open-Meteo CC BY 4.0<span class="ticks" aria-hidden="true"><span class="saves" id="saves" hidden></span><span class="saves" id="visits" hidden></span></span><span class="build" id="build">Build 30 Nov 2026 · 48</span></footer>
 <script>
 // ── LOCATIONS ──────────────────────────────────────────────────────────────
 // Each venue's `course` describes the racing direction (start → finish):
@@ -2783,9 +2783,8 @@ const cmMapHTML = sfx => `<div class="cm-map${sfx === '-f' ? ' cm-map-full' : ''
 const cmExtras = sfx => `<div class="cm-time" id="cm-time${sfx}" hidden><button type="button" class="cm-play" id="cm-play${sfx}" onclick="cmPlay()" aria-label="Play the next 12 hours"></button><span>Wind at</span><span class="cm-hrwrap"><input type="range" id="cm-hr${sfx}" min="0" max="11" step="1" value="0" aria-label="Hour for the wind on the map and the dial" oninput="cmSetHour(+this.value)"><span class="cm-ticks" id="cm-ticks${sfx}" aria-hidden="true"></span></span><output id="cm-hrtxt${sfx}">Now</output>
 <div class="cm-playopts"><button type="button" class="cm-opt" id="cm-speed${sfx}" onclick="cmCycleSpeed()">Speed 1×</button><button type="button" class="cm-opt" id="cm-ll${sfx}" aria-pressed="false" onclick="cmToggleLL()">To last light</button></div></div>
 <div class="cm-tools" id="cm-tools${sfx}">
-<button type="button" class="cm-tool" id="cm-t-lee${sfx}" aria-pressed="false" onclick="cmToggleLee()">Sheltered side</button>
 <button type="button" class="cm-tool" id="cm-t-wind${sfx}" aria-pressed="false" onclick="cmToggleWind()" hidden>Colour by wind</button>
-<button type="button" class="cm-tool" id="cm-t-water${sfx}" aria-pressed="false" onclick="cmToggleWater()" hidden>Sheltered water · trial</button>
+<button type="button" class="cm-tool" id="cm-t-water${sfx}" aria-pressed="false" onclick="cmToggleWater()" hidden>Sheltered water</button>
 <button type="button" class="cm-tool" id="cm-t-geo${sfx}" aria-pressed="false" onclick="cmToggleGeo()">My position</button>
 <button type="button" class="cm-tool" id="cm-t-pic${sfx}" onclick="cmSharePicture('${sfx}')">Share picture</button>
 ${sfx === '-f' ? '<button type="button" class="cm-tool" id="cm-t-edit-f" aria-pressed="false" onclick="cmToggleEdit()">Plot a course</button>' : ''}
@@ -3181,7 +3180,7 @@ lg.hidden = !parts.length; lg.innerHTML = parts.join('<span class="cm-lg-br"></s
 }
 // The layer and tool buttons, the hour slider and the status line
 const tool = (id, on, show = true) => { const el = $c(id); if (el) { el.hidden = !show; el.setAttribute('aria-pressed', String(!!on)); } };
-tool('cm-t-lee', cmLee, hasLine); tool('cm-t-wind', cmWind, !!course.hr); tool('cm-t-water', cmWater, !!loc.water); tool('cm-t-geo', cmGeo.on); tool('cm-t-edit', cmEdit.on);
+tool('cm-t-wind', cmWind, !!course.hr); tool('cm-t-water', cmWater, !!loc.water); tool('cm-t-geo', cmGeo.on); tool('cm-t-edit', cmEdit.on);
 const tm = $c('cm-time');
 if (tm) { const hh = rwState.loc === loc ? rwState.hourly : null; tm.hidden = !hh;
 const pb = $c('cm-play'), on = (cmPlayT ? '1' : '0') + (cmLL ? 'L' : '');
@@ -3208,7 +3207,7 @@ if (!tp) tipEl.hidden = true;
 else {
 const fm = v => v >= 1000 ? (v / 1000).toFixed(2).replace(/0$/, '') + ' km' : Math.round(v) + ' m', lines = []; let at;
 if (tp.at) { at = px(tp.at[0], tp.at[1]); const wv = waterOn && waterOn.at ? waterOn.at(at[0], at[1]) : null;
-lines.push('<b>Sheltered water · trial</b>', wv ? `${['Most sheltered', 'More sheltered', 'In between', 'More exposed', 'Most exposed'][wv.grade]}: grade ${wv.grade + 1} of 5` : 'Not on the mapped water',
+lines.push('<b>Sheltered water</b>', wv ? `${['Most sheltered', 'More sheltered', 'In between', 'More exposed', 'Most exposed'][wv.grade]}: grade ${wv.grade + 1} of 5` : 'Not on the mapped water',
 wv ? `Wind has run about ${fm(wv.fetch)}${wv.open ? ' or more' : ''} over open water` : '',
 wv ? (wv.bankH ? `High ground upwind: about ${Math.round(wv.bankH)} m, ${fm(wv.bankD)} away${wv.shel > 0.02 ? '' : ', too far to give shelter here'}` : waterOn.elev ? 'No high ground counted upwind' : 'Bank heights not available') : ''); }
 else {
@@ -3303,7 +3302,7 @@ e => { stop(); cmGeo.msg = e && e.code === 1 ? 'My position: location is switche
 // The rarely used tools (plot a course, the Sheltered water sums, the shared picture, compare, the crew pages) can live in
 // a second file, tools.js, fetched the first time one is wanted and quietly a few seconds after the page has loaded. In a
 // one-file build they are simply part of this page and none of this is used.
-const BUILD_N = 47;
+const BUILD_N = 48;
 let toolsP = null, toolsFail = false, toolsFailAt = 0;
 function needTools(byHand) { // after a failed fetch it is not tried again for 30 seconds, unless someone taps for it (no loop of requests when the file is not there)
 if (!toolsP && toolsFail && !byHand && Date.now() - toolsFailAt < 30000) return Promise.reject(new Error('tools'));
